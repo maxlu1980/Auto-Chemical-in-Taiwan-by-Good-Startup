@@ -1,5 +1,18 @@
 # 版本紀錄
 
+## v91 — 2026-11-29
+
+著作權聲明在網站與遊戲中明確標示。
+
+- 頁尾（每一頁）：免責聲明下方常駐顯示著作權聲明——© 2026 Good Startup LTD.（好時新創有限公司）版權所有，列明本站原創內容的範圍與禁止事項（未經書面同意不得重製、散布、改作或作商業利用），並註明產品資料、商品名稱與角色「ルナちゃん」的權利屬 AUTO CHEMICAL INDUSTRY CO., LTD.（`src/_pre.html`、`src/page.js`）
+- 「著作權與授權聲明」可就地展開（`src/rights.js`，三種語言），分十項：Good Startup LTD.；AUTO CHEMICAL INDUSTRY CO., LTD.；軟體元件（three.js、three-mesh-bvh、docx、pdfmake，各附授權與著作權人）；字型；語音（VOICEVOX:春日部つむぎ、VOICEVOX:後鬼、VOICEVOX:玄野武宏、Kokoro-82M）；音樂；路口音響信號；天氣資料（Open-Meteo CC BY 4.0、AccuWeather）；地名、地標與品牌；使用者產生的文件。並連結 LICENSE 與 THIRD_PARTY_NOTICES。網址以 `#rights` 結尾時直接展開
+- 遊戲標題卡：致謝文字後加上「著作權與授權聲明 ›」連結（離開遊戲並展開聲明），下方一行「© 2026 Good Startup LTD.（好時新創有限公司）版權所有」
+- 開場影片片尾：語音改為逐一完整標示（原為合寫的「VOICEVOX:春日部つむぎ・後鬼・玄野武宏」），並加上 © 行
+- GitHub Pages 頁面加上 `copyright` 與 `author` meta（`build.py`）；THIRD_PARTY_NOTICES 補上路口音響信號的來源說明
+- 測試：新增 `tests/rights_chk.py`；`tests/axe_run.py` 改由 `AXE` 環境變數或 `node_modules/` 取得 axe-core（原本寫死測試機的路徑）
+- 驗證：rights_chk 在桌機與手機、三種語言（6 組 × 10 項）全數通過；cred_chk（桌機、手機、小手機 × 三種語言）全數通過；axe-core WCAG 2.1 AA 檢查頁尾（含展開的聲明）0 項違規
+- 限制：聲明內容為事實陳述，不構成法律意見；手機英文版的標題卡比畫面高約 10 px（多出的是卡片底部留白，© 行仍完整在畫面內）
+
 ## v90 — 2026-11-26
 
 御徒町：路口的音響信號改為依實測數值重建的「カッコー／カカッコー」（異種鳴き交わし）。
