@@ -867,6 +867,17 @@ b,strong,.label,.sb-btn,.sb-link,.nav a[aria-current="true"],.cr-layer__main>b,.
 .legal{border-top-color:#333;color:#b7b7b7}
 .legal a{color:#e5e5e5}
 .imprint address{line-height:24px}
+/* (v91) the copyright and licence notices under the legal line: the declaration always shown, the details one tap away */
+.rights{margin-top:var(--space-4);padding-top:var(--space-4);border-top:var(--border-hair) solid #333;font:300 12px/18px var(--font-sans);color:#b7b7b7;scroll-margin-top:96px}
+.rights__copy{margin:0 0 var(--space-2);max-width:120ch}
+.rights__more>summary{cursor:pointer;color:#e5e5e5;font-weight:500;padding-block:7px;width:max-content;max-width:100%}
+.rights__more>summary:hover{color:var(--red-ink)}
+.rights__list{display:grid;grid-template-columns:minmax(12em,18em) 1fr;gap:10px 24px;margin:12px 0 0}
+.rights__list dt{color:#e5e5e5;font-weight:500}
+.rights__list dd{margin:0;max-width:110ch}
+.rights__links{display:flex;flex-wrap:wrap;gap:0 20px;margin:12px 0 0;padding:0;list-style:none}
+.rights__links a{display:inline-block;padding-block:6px;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:700px){.rights__list{grid-template-columns:1fr;gap:2px}.rights__list dd{margin-bottom:12px}}
 
 /* toast (copy / save feedback) */
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--black);color:#fff;font:400 14px/20px var(--font-sans);padding:10px 16px;border-radius:var(--radius-sm);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:300;max-width:min(560px,92vw)}
@@ -2134,6 +2145,10 @@ body.isle-open > :not(.isle):not(.hsim):not(script):not(style):not(#acBoot){disp
         <li><span id="footTds"></span></li>
       </ul>
     </div>
+    <section class="rights" id="rights" aria-labelledby="rightsH">
+      <p class="rights__copy" data-i18n="foot.copy"></p>
+      <details class="rights__more" id="rightsMore"><summary id="rightsH" data-i18n="rights.h"></summary><div class="rights__body" id="rightsBody"></div></details>
+    </section>
   </div>
 </footer>
 

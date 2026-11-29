@@ -159,4 +159,5 @@ island_az.js
 island_ba.js
 island_bb.js
 island_c.js
+rights.js
 page.js
