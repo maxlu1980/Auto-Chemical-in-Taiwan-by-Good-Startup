@@ -2,7 +2,7 @@ import asyncio, sys, json, time, os
 import os
 from playwright.async_api import async_playwright
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-AXE = open("/tmp/claude-0/-home-claude/a34b5849-d270-58ed-b448-e720fbde58dc/scratchpad/axe/node_modules/axe-core/axe.min.js", encoding="utf-8").read()
+AXE = open(os.environ.get("AXE", os.path.join(D, "node_modules", "axe-core", "axe.min.js")), encoding="utf-8").read()  # (v91) as tests/README.md says: the AXE variable, else node_modules/
 out = sys.argv[1]; vps = sys.argv[2].split(','); langs = sys.argv[3].split(','); routes = sys.argv[4].split(',')
 extra = sys.argv[5] if len(sys.argv) > 5 else ''   # a js snippet run before the audit (open a card, the simulator …)
 VP = {'desk': (1280, 760, False), 'mobile': (390, 780, True)}

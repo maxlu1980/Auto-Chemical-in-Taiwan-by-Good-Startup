@@ -10,7 +10,7 @@ playwright install chromium
 | 腳本 | 用途 | 範例 |
 |---|---|---|
 | `qa2.py` | 路由 × 裝置 × 語言的版面掃描：橫向溢出、過小的按鈕、裁切文字、未翻譯字串、原始佔位字、壞圖、console 錯誤 | `python3 tests/qa2.py tests/out/q_desk desk zh,en,ja '#/ureax-hg,#/protect-one,#/sealant,#/adhesive' shots` |
-| `axe_run.py` | axe-core WCAG 2.1 AA 稽核（需 `npm i axe-core`，路徑由 `AXE` 環境變數指定） | `AXE=node_modules/axe-core/axe.min.js python3 tests/axe_run.py tests/out/axe desk,mobile zh,en,ja '#/ureax-hg'` |
+| `axe_run.py` | axe-core WCAG 2.1 AA 稽核（需 `npm i axe-core`；路徑由 `AXE` 環境變數指定，未指定時使用 `node_modules/axe-core/axe.min.js`） | `AXE=node_modules/axe-core/axe.min.js python3 tests/axe_run.py tests/out/axe desk,mobile zh,en,ja '#/ureax-hg'` |
 | `tk2.py` | 以 JSON 計畫驅動的流程測試（截圖、輪詢、JS、滑鼠／觸控），遊戲與模擬現場都用它 | `TK_FILE=build/test_min.html python3 tests/tk2.py tests/out/g zh desk "$(cat tests/plans/zy_fix.json)"` |
 | `stsweep.py` / `stwalk.py` / `stwell.py` / `stshot.py` | 高鐵站上下樓層的視線檢查：固定取樣、實際行走、樓梯井淨空、截圖 | `python3 tests/stsweep.py taichung,taipei,tainan,zuoying mob sw` |
 | `open_chk.py` | 起始順序（v83）：載入後直接是御徒町標題、沒有先播影片；影片的島嶼已備妥；「開始」後的飛行在俯衝處轉白、接上飛越台灣的影片（飛行停在原處等候、標題不出現、飛行自己的讀數與略過鈕收起），片尾的片名與聲音標示，結束後降落臺北並開始遊玩；影片中按略過；同一階段第二次不再播放；載入畫面與標題畫面的「直接看技術資料」按鈕（位置、寬度、開啟指南並展開產品選單）。`SHOTS=1` 另存截圖 | `python3 tests/open_chk.py tests/out/open desk` ／ `python3 tests/open_chk.py tests/out/open mobile boot,tech,fly` |
@@ -39,6 +39,7 @@ playwright install chromium
 | `night_chk.py` | 御徒町站的夜間照明：入夜後「亮區」啟用、白天關閉；她站在月台、改札、樓梯時在亮區內（頭燈調暗），在街上則不在；同一視點分別以燈亮與強制關燈各畫一張，亮的那張地面明顯較亮。截圖存於輸出資料夾 | `python3 tests/night_chk.py tests/out/night plat,hall,stair,street` |
 | `jit_chk.py` | 鏡頭靜止檢查：她站在御徒町站的月台、改札或街道上不動（各位置 × 八個方向），以不均勻的每格時間（模擬手機）逐格推進；鏡頭定下來之後，位置、角度、視野都不得再變動。列車進站掃過鏡頭所在位置時的單次切換會列出，需人工判讀 | `python3 tests/jit_chk.py mobile plat,hall,street 200` |
 | `cred_chk.py` | 標題畫面與載入畫面的聲音標示：完整、不被裁切、在畫面內，標題卡片不超出視窗（手機與桌面、三種語言） | `python3 tests/cred_chk.py mobile zh,en,ja` |
+| `rights_chk.py` | 著作權聲明（v91）：頁尾的 © 聲明常駐顯示；`#rights` 展開完整聲明（十項）並在畫面內，列出所有權利人與授權（VOICEVOX 各角色、MIT、OFL、CC0、CC BY 4.0…），連結 LICENSE 與 THIRD_PARTY_NOTICES，寬度不溢出；遊戲標題卡的 © 行與「著作權與授權聲明」連結在卡片內、點擊範圍 ≥ 24 px，點擊後離開遊戲並展開聲明；開場片尾逐一完整標示語音（桌機與手機、三種語言） | `python3 tests/rights_chk.py tests/out/rights desk,mobile zh,en,ja` |
 | `sc3.py` | 開場音樂與標題音樂離線渲染：每秒音量（dBFS）、峰值、WAV | `python3 tests/sc3.py` |
 
 `tests/plans/` 內是 `tk2.py` 用的計畫：`zy_fix.json`（高鐵流程與車站）、`hs8_plan.json`（模擬現場）、`film_plan.json`（開場影片）、`fl6.json`（飛行）、`vc2.json`（飛行中語音）、`hz3.json`（乘車影片的霧）、`hq_plan.json`（手機 HUD）、`op71_plan.json`（開場影片與標題）。其中 `film_plan.json`、`op71_plan.json` 是 v83 之前「載入後先播影片」的流程，留作影片本身（`ISLE_x.op.start()`）的檢查；新的順序由 `open_chk.py` 檢查。
