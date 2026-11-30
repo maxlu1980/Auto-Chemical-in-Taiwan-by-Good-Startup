@@ -1,14 +1,14 @@
 /* ===== [tool_gun.js] ===== */
-/* ===== The caulking gun of every sealing animation: TAJIMA コンボイジャスト CNV-JUST (rotary cartridge gun, 330 ml, 605 g) =====
-   Modelled after the manufacturer's product photographs (jpn.tajimatool.co.jp/product/4975364066930): the yellow open half-barrel cradle with
-   its two rails and the "JUST" side print, the yellow U-shaped front ring the nozzle passes through, the yellow rotary collar at the rear,
-   the black die-cast rear frame with the belt hook on top, the black engineering-plastic grip with its cut-out and the wide curved trigger,
-   the black round push rod with its end knob, and — in the cradle — a 330 ml cartridge with the product label and its nozzle cut at 45°.
+/* ===== The caulking gun of every sealing animation: a generic rotary-cradle cartridge gun (330 ml cartridges) =====
+   (v93) An original, unbranded design — no maker's name, model or print anywhere on it: a blue painted open half-barrel cradle with two round
+   rails, a front ring wrapping the cartridge shoulder with a small tab below, a hexagonal rotary collar at the rear, the black die-cast rear
+   frame with the belt hook on top, the black engineering-plastic grip with a slot and the wide curved trigger, the black round push rod with
+   its end knob, and — in the cradle — a 330 ml cartridge with the product label and its nozzle cut at 45°.
    Conventions of the kit: the nozzle tip at the origin, the body along +z, the grip hanging in −y; the group starts hidden and is added to
    the kit's parent. Real proportions: length 370 mm, height 220 mm, cartridge up to 216 × ⌀50 mm. Polygons: ~14 k triangles, smooth
-   normals, bevelled extrusions; the materials are physically based (the yellow enamel, black polymer, black-oxide steel, paper cartridge). */
-var TajimaGun = (function () {
-  var YEL = 0xe9b60e, BLK = 0x141517, tex = {};
+   normals, bevelled extrusions; the materials are physically based (the blue enamel, black polymer, black-oxide steel, paper cartridge). */
+var CaulkGun = (function () {
+  var PAINT = 0x2f6596, PAINTD = 0x234d75, BLK = 0x141517, tex = {};
   function labelTex(name, sub, flip) {
     var key = name + '|' + sub + '|' + (flip ? 1 : 0); if (tex[key]) return tex[key];
     var W = 512, H = 1024, c = mkCanvas(W, H), g = c.getContext('2d');
@@ -30,9 +30,7 @@ var TajimaGun = (function () {
     if (tex.side) return tex.side;
     var W = 1024, H = 128, c = mkCanvas(W, H), g = c.getContext('2d');
     g.fillStyle = 'rgba(0,0,0,0)'; g.clearRect(0, 0, W, H);
-    g.fillStyle = '#111111'; g.fillRect(0, 54, W, 20); // the black groove along the rail
-    g.font = 'italic 900 78px Arial, Helvetica, sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#111111'; g.fillText('JUST', 560, 64);
-    g.font = '700 26px Arial, Helvetica, sans-serif'; g.fillText('CONVOY', 400, 64); g.fillStyle = '#d3170f'; g.fillText('TAJIMA', 120, 64);
+    g.fillStyle = '#111111'; g.fillRect(0, 54, W, 20); // the black groove along the rail (no print)
     var t = canvasTex(c, { wrap: THREE.ClampToEdgeWrapping }); tex.side = t; return t;
   }
   function annulus(r0, r1, a0, a1) { var s = new THREE.Shape(); s.absarc(0, 0, r1, a0, a1, false); s.absarc(0, 0, r0, a1, a0, true); return s; }
@@ -44,7 +42,7 @@ var TajimaGun = (function () {
     function alongZ(geo, z0, z1) { geo.rotateX(Math.PI / 2); geo.translate(0, 0, (z0 + z1) / 2); return geo; }
     function extrudeZ(shape, z0, z1, m, bevel) { var geo = new THREE.ExtrudeGeometry(shape, { depth: z1 - z0, bevelEnabled: !!bevel, bevelSize: bevel || 0, bevelThickness: bevel || 0, bevelSegments: 2, curveSegments: 28 }); geo.translate(0, 0, z0); return add(geo, m); }
     function side(shape, width, bevel, m, segs) { var geo = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: segs || 20 }); geo.rotateY(-Math.PI / 2); geo.translate(width / 2, 0, 0); return add(geo, m); } // a profile drawn in (z, y), extruded across x and centred
-    var yellow = coat({ color: YEL, roughness: 0.4, metalness: 0, envMapIntensity: 0.55, clearcoat: 0.7, clearcoatRoughness: 0.28 }), yellowD = coat({ color: 0xcf9d0a, roughness: 0.45, envMapIntensity: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.35 });
+    var yellow = coat({ color: PAINT, roughness: 0.42, metalness: 0, envMapIntensity: 0.55, clearcoat: 0.6, clearcoatRoughness: 0.3 }), yellowD = coat({ color: PAINTD, roughness: 0.46, envMapIntensity: 0.45, clearcoat: 0.45, clearcoatRoughness: 0.35 }); /* (v93) the paint is blue (the names kept for the parts) */
     var poly = coat({ color: BLK, roughness: 0.6, metalness: 0, envMapIntensity: 0.3, clearcoat: 0.25, clearcoatRoughness: 0.5 }), cast = mat({ color: 0x1e2022, roughness: 0.5, metalness: mt(0.35), envMapIntensity: 0.35 });
     var rodM = mat({ color: 0x26282b, roughness: 0.36, metalness: mt(0.7), envMapIntensity: 0.6 }), rivet = mat({ color: 0xc9ccd0, roughness: 0.3, metalness: mt(0.85), envMapIntensity: 1.1 });
     var cartM = mat({ map: labelTex(name, sub, o.flip !== false), roughness: 0.62, envMapIntensity: 0.35 }), cartEnd = mat({ color: 0xe6e2d6, roughness: 0.7 }), nozzleM = mat({ color: 0xe9e4d3, roughness: 0.45, envMapIntensity: 0.5, transparent: true, opacity: 0.94 });
@@ -61,19 +59,19 @@ var TajimaGun = (function () {
     add(alongZ(new THREE.CylinderGeometry(RC, 0.017, 0.012, 48), ZF - 0.002, ZF + 0.01), cartEnd); // the shoulder
     var cart = add(alongZ(new THREE.CylinderGeometry(RC, RC, ZB - ZF - 0.012, 64, 1, false), ZF + 0.01, ZB - 0.002), cartM); cart.receiveShadow = true;
     add(alongZ(new THREE.CylinderGeometry(RC - 0.003, RC, 0.004, 48), ZB - 0.002, ZB + 0.002), cartEnd); // the rear rim of the cartridge
-    /* ---- the yellow cradle: an open half-barrel (the lower 205°) with a rail along each top edge, "JUST" printed on the right rail ---- */
+    /* ---- the cradle: an open half-barrel (the lower 205°) with a round rail along each top edge ---- */
     var a0 = Math.PI * 1.5 - Math.PI * 0.57, a1 = Math.PI * 1.5 + Math.PI * 0.57, Z0 = 0.088, Z1 = 0.318;
     extrudeZ(annulus(0.0265, 0.0298, a0, a1), Z0 + 0.012, Z1 - 0.004, yellow);
-    [a0, a1].forEach(function (a) { var r = 0.0282, rail = add(new THREE.BoxGeometry(0.0075, 0.0068, Z1 - Z0 - 0.016), yellow, [Math.cos(a) * r, Math.sin(a) * r, (Z0 + Z1) / 2 + 0.004], [0, 0, a - Math.PI / 2]); rail.geometry.translate(0, 0, 0); });
+    [a0, a1].forEach(function (a) { var r = 0.0284; add(alongZ(new THREE.CylinderGeometry(0.0039, 0.0039, Z1 - Z0 - 0.016, 16), Z0 + 0.012, Z1 - 0.004), yellow, [Math.cos(a) * r, Math.sin(a) * r, 0]); });
     var deco = add(new THREE.PlaneGeometry(0.19, 0.0238), sideM, [0.0302, -0.006, (Z0 + Z1) / 2 + 0.01], [0, Math.PI / 2, 0]); deco.castShadow = false; // the print on the right side
     var decoL = add(new THREE.PlaneGeometry(0.19, 0.0238), sideM, [-0.0302, -0.006, (Z0 + Z1) / 2 + 0.01], [0, -Math.PI / 2, 0]); decoL.castShadow = false;
-    /* the front ring: a U open at the top the nozzle drops through, with a small lip the cartridge shoulder bears on */
-    extrudeZ(annulus(0.0178, 0.0325, Math.PI * 1.5 - Math.PI * 0.66, Math.PI * 1.5 + Math.PI * 0.66), Z0 - 0.002, Z0 + 0.013, yellow, 0.0008);
-    extrudeZ(annulus(0.0265, 0.0325, Math.PI * 1.5 - Math.PI * 0.66, Math.PI * 1.5 + Math.PI * 0.66), Z0 - 0.006, Z0 - 0.002, yellowD);
-    /* the rotary collar at the rear: a full knurled ring the cradle turns with, on a black bearing */
-    add(alongZ(new THREE.CylinderGeometry(0.0335, 0.0335, 0.019, 64), Z1 - 0.004, Z1 + 0.015), yellow);
-    add(alongZ(new THREE.CylinderGeometry(0.0345, 0.0335, 0.003, 64), Z1 + 0.015, Z1 + 0.018), yellowD);
-    (function () { var i, n = 18; for (i = 0; i < n; i++) { var a = i / n * Math.PI * 2; add(new THREE.BoxGeometry(0.004, 0.0024, 0.014), yellowD, [Math.cos(a) * 0.0338, Math.sin(a) * 0.0338, Z1 + 0.0055], [0, 0, a + Math.PI / 2]); } })();
+    /* the front ring: wraps further round the shoulder, open at the top for the nozzle, with a small tab below */
+    extrudeZ(annulus(0.0178, 0.0318, Math.PI * 1.5 - Math.PI * 0.74, Math.PI * 1.5 + Math.PI * 0.74), Z0 - 0.002, Z0 + 0.011, yellow, 0.0008);
+    extrudeZ(annulus(0.0262, 0.0318, Math.PI * 1.5 - Math.PI * 0.74, Math.PI * 1.5 + Math.PI * 0.74), Z0 - 0.005, Z0 - 0.002, yellowD);
+    add(new THREE.BoxGeometry(0.014, 0.008, 0.012), yellowD, [0, -0.0345, Z0 + 0.004]);
+    /* the rotary collar at the rear: a hexagonal ring the cradle turns with, on a black bearing */
+    add(alongZ(new THREE.CylinderGeometry(0.036, 0.036, 0.017, 6), Z1 - 0.003, Z1 + 0.014), yellow);
+    add(alongZ(new THREE.CylinderGeometry(0.0345, 0.0345, 0.004, 48), Z1 + 0.014, Z1 + 0.018), yellowD);
     add(alongZ(new THREE.CylinderGeometry(0.03, 0.03, 0.006, 48), Z1 + 0.018, Z1 + 0.024), cast);
     /* ---- the black rear frame (die-cast): the body the rod passes through, the belt hook on top, two rivets ---- */
     var ZR = Z1 + 0.024; // the front face of the rear frame
@@ -86,7 +84,7 @@ var TajimaGun = (function () {
     /* ---- the grip: black engineering plastic, raked back 18°, hollowed with a cut-out; the trigger in front of it ---- */
     var GT = -0.05, GB = -0.168, rake = 0.022; // the top and bottom of the grip, the rake (mm the bottom sits further back)
     var grip = new THREE.Shape(); grip.moveTo(ZR + 0.008, GT); grip.lineTo(ZR + 0.044, GT); grip.lineTo(ZR + 0.046 + rake, GB + 0.018); grip.quadraticCurveTo(ZR + 0.046 + rake, GB, ZR + 0.03 + rake, GB); grip.lineTo(ZR + 0.012 + rake, GB + 0.004); grip.quadraticCurveTo(ZR + 0.004 + rake, GB + 0.008, ZR + 0.004 + rake, GB + 0.02); grip.lineTo(ZR + 0.008, GT);
-    var hole = new THREE.Path(); hole.absellipse(ZR + 0.028 + rake * 0.6, GB + 0.058, 0.0075, 0.02, 0, Math.PI * 2, false, 0); grip.holes.push(hole);
+    var hole = new THREE.Path(), hz = ZR + 0.027 + rake * 0.6, hy = GB + 0.06; hole.absarc(hz, hy + 0.016, 0.0055, 0, Math.PI, false); hole.lineTo(hz - 0.0055, hy - 0.016); hole.absarc(hz, hy - 0.016, 0.0055, Math.PI, Math.PI * 2, false); hole.lineTo(hz + 0.0055, hy + 0.016); grip.holes.push(hole); /* a straight slot */
     side(grip, 0.03, 0.0035, poly, 20);
     /* the trigger: a wide curved lever pivoted at the top of the frame, bowed forward, with a finger stop at its end */
     var TP = -0.046, TB = -0.152, tz = ZR - 0.004; // pivot height, tip height, the pivot's z
@@ -100,7 +98,7 @@ var TajimaGun = (function () {
     g.userData.setRod = function (f) { f = Math.max(0, Math.min(1, f == null ? 1 : f)); var out = 0.045 + 0.17 * f; rod.position.z = ZR - 0.19 + out; knob.position.z = rod.position.z + 0.24 - 0.002; plate.position.z = ZB - 0.02 - (1 - f) * 0.19; };
     g.userData.setRod(1);
     var curLabel = name + '|' + sub; g.userData.setLabel = function (nm, sb) { nm = nm || name; sb = sb || sub; if (nm + '|' + sb === curLabel) return; curLabel = nm + '|' + sb; cartM.map = labelTex(nm, sb, o.flip !== false); cartM.needsUpdate = true; };
-    g.userData.tajima = true; g.visible = false; if (parent) parent.add(g); return g;
+    g.userData.gun = true; g.visible = false; if (parent) parent.add(g); return g;
   }
   return { build: build, labelTex: labelTex };
 })();
