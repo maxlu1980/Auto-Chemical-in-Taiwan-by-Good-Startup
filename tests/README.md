@@ -40,6 +40,7 @@ playwright install chromium
 | `jit_chk.py` | 鏡頭靜止檢查：她站在御徒町站的月台、改札或街道上不動（各位置 × 八個方向），以不均勻的每格時間（模擬手機）逐格推進；鏡頭定下來之後，位置、角度、視野都不得再變動。列車進站掃過鏡頭所在位置時的單次切換會列出，需人工判讀 | `python3 tests/jit_chk.py mobile plat,hall,street 200` |
 | `cred_chk.py` | 標題畫面與載入畫面的聲音標示：完整、不被裁切、在畫面內，標題卡片不超出視窗（手機與桌面、三種語言） | `python3 tests/cred_chk.py mobile zh,en,ja` |
 | `rights_chk.py` | 著作權聲明（v91）：頁尾的 © 聲明常駐顯示；`#rights` 展開完整聲明（十項）並在畫面內，列出所有權利人與授權（VOICEVOX 各角色、MIT、OFL、CC0、CC BY 4.0…），連結 LICENSE 與 THIRD_PARTY_NOTICES，寬度不溢出；遊戲標題卡的 © 行與「著作權與授權聲明」連結在卡片內、點擊範圍 ≥ 24 px，點擊後離開遊戲並展開聲明；開場片尾逐一完整標示語音（桌機與手機、三種語言） | `python3 tests/rights_chk.py tests/out/rights desk,mobile zh,en,ja` |
+| `brand_chk.py` | 競品只以代號表示（v92）：原始碼（略過內嵌的 base64 資料）與四份指南在三種語言下實際呈現的所有文字（含隱藏內容、title／aria-label／alt）都不得出現其他製造商的品牌、產品名稱或型號，也不得連結其文件；UREAX-HG 與密封膠的技術比較仍在，以代號呈現並附說明 | `python3 tests/brand_chk.py tests/out/brand zh,en,ja` |
 | `sc3.py` | 開場音樂與標題音樂離線渲染：每秒音量（dBFS）、峰值、WAV | `python3 tests/sc3.py` |
 
 `tests/plans/` 內是 `tk2.py` 用的計畫：`zy_fix.json`（高鐵流程與車站）、`hs8_plan.json`（模擬現場）、`film_plan.json`（開場影片）、`fl6.json`（飛行）、`vc2.json`（飛行中語音）、`hz3.json`（乘車影片的霧）、`hq_plan.json`（手機 HUD）、`op71_plan.json`（開場影片與標題）。其中 `film_plan.json`、`op71_plan.json` 是 v83 之前「載入後先播影片」的流程，留作影片本身（`ISLE_x.op.start()`）的檢查；新的順序由 `open_chk.py` 檢查。
