@@ -75,11 +75,11 @@ var SL_ICON = {
 var SLV_CLASSES = ['ac', 'pu', 'sil', 'ms', 'ps', 'acr'];
 var SLV_NUM = {
   ac: { name: 'AUTON EXCEED', tensile: 2.37, elong: 1135, shore: 15, recovery: 90, weatherH: 6000, skinH: 5, mod: 0.24, modK: 'M100', alt: { name: 'AUTON SEALER 101A-NB', tensile: 0.95, elong: 771, shore: 16, recovery: 86, weatherH: null, skinH: 5 }, alt2: { name: 'AUTON CLIO NEO', tensile: 2.00, elong: 243, shore: 50, recovery: null, weatherH: 6000, skinH: 3 } },
-  pu: { name: 'Sikaflex-11 FC+', tensile: 1.5, elong: 700, shore: 37, recovery: null, weatherH: null, skinH: 70 / 60, mod: 0.60, modK: 'secant', alt: { name: 'Mapei Mapeflex PU 45 FT', tensile: 3.8, elong: 700, shore: 40, recovery: null, weatherH: null, skinH: 35 / 60 } },
-  sil: { name: 'DOWSIL 791', tensile: 1.9, elong: 700, shore: 29, recovery: null, weatherH: null, skinH: 0.5, mod: 0.45, modK: 'M100' },
-  ms: { name: 'Mapei Mapeflex MS45', tensile: 1.5, elong: 500, shore: 43, recovery: null, weatherH: null, skinH: 35 / 60, mod: 0.75, modK: 'E', alt: { name: 'Fosroc Nitoseal MS600', tensile: null, elong: 600, shore: 32, recovery: null, weatherH: null, skinH: 2.5 }, alt2: { name: 'MC-Bauchemie Mycoflex 488 MS', tensile: 0.5, elong: 500, shore: 24, recovery: 70, weatherH: null, skinH: 0.5 }, alt3: { name: 'Sharp Chemical NB-LM (JIS F-12.5E-8020)', tensile: 0.70, elong: 540, shore: null, recovery: 58, weatherH: null, skinH: 1.5 } },
-  ps: { name: 'Fosroc Thioflex 600 GG', tensile: null, elong: null, shore: 17.5, recovery: null, weatherH: null, skinH: 24, mod: null },
-  acr: { name: 'Sika Sikacryl S', tensile: null, elong: null, shore: 22, recovery: null, weatherH: null, skinH: 20 / 60, mod: null }
+  pu: { name: 'A-6', tensile: 1.5, elong: 700, shore: 37, recovery: null, weatherH: null, skinH: 70 / 60, mod: 0.60, modK: 'secant', alt: { name: 'B-4', tensile: 3.8, elong: 700, shore: 40, recovery: null, weatherH: null, skinH: 35 / 60 } },
+  sil: { name: 'F-1', tensile: 1.9, elong: 700, shore: 29, recovery: null, weatherH: null, skinH: 0.5, mod: 0.45, modK: 'M100' },
+  ms: { name: 'B-5', tensile: 1.5, elong: 500, shore: 43, recovery: null, weatherH: null, skinH: 35 / 60, mod: 0.75, modK: 'E', alt: { name: 'C-3', tensile: null, elong: 600, shore: 32, recovery: null, weatherH: null, skinH: 2.5 }, alt2: { name: 'D-2', tensile: 0.5, elong: 500, shore: 24, recovery: 70, weatherH: null, skinH: 0.5 }, alt3: { name: 'G-1 (JIS F-12.5E-8020)', tensile: 0.70, elong: 540, shore: null, recovery: 58, weatherH: null, skinH: 1.5 } },
+  ps: { name: 'C-4', tensile: null, elong: null, shore: 17.5, recovery: null, weatherH: null, skinH: 24, mod: null },
+  acr: { name: 'A-8', tensile: null, elong: null, shore: 22, recovery: null, weatherH: null, skinH: 20 / 60, mod: null }
 };
 var SLV_SRC = [
   ['Auto Chemical', 'AUTON EXCEED TDS 2026/8/5 · 標準施工規範 R03 2022/11/24 · 專案限定製品保證書／施工紀錄及檢核表 2026/8/5 · 型錄 2023.04', 'https://autochem.co.jp/929/'],
@@ -87,16 +87,16 @@ var SLV_SRC = [
   ['Auto Chemical', 'AUTON CLIO NEO TDS 2026/8/3 · 型錄（SBJP／EN）· OP-2019／OP-2020 TDS 2026/1/24', 'https://autochem.co.jp/products/sealing/'],
   ['SGS Taiwan', '101A-NB — ASTM C920-18 Class 50, KZ-19-00945 / KV-19-06937 (2020/4/13); CNS 6985, HZ-13-00369Y (2014/1/3); JIS A 5754 / CNS 8904 / potable-water leaching, HV-19-00384 (2019/3/19, 彰濱淨水場)', 'https://www.sgs.com.tw/'],
   ['GSL Taiwan / PSB Singapore', '101A-NB — ASTM C920-11 Type S Grade NS Class 50 Use NT, PO-14-01052C (2014/11/28, 台北捷運環狀線 CF640); ASTM C920:2001, 54S045259/ST/ED (2004/11/18)', 'https://www.psbcorp.com/'],
-  ['Sika', 'Sikaflex®-11 FC+ — 1-part polyurethane (i-Cure) — PDS 10/2018', 'https://gbr.sika.com/dam/dms/gb01/j/sikaflex-11-fc-plus.pdf'],
-  ['Sika', 'Sikaflex® PRO-3 — 1-part polyurethane, F-25 HM / ASTM C920 Class 35 — PDS 07/2021', 'https://industry.sika.com/dam/dms/gb01/k/sikaflex_pro-3.pdf'],
-  ['Sika', 'Sikacryl® S — 1-part acrylic, ±7.5 % — PDS 09/2020', 'https://zaf.sika.com/content/dam/dms/za01/w/sikacryl_s.pdf'],
-  ['Mapei', 'Mapeflex PU 45 FT — 1-part polyurethane, F20 HM — TDS 8102-2-2022', 'https://cdnmedia.mapei.com/docs/librariesprovider47/products-documents/1_08102_mapeflex-pu-45-ft_en_78e7c544ed454cec940295f7539f94ab.pdf?sfvrsn=87ecb160_0'],
-  ['Mapei', 'Mapeflex MS45 — silylated-polymer hybrid, F20 HM — TDS 428-7-2026', 'https://cdnmedia.mapei.com/docs/librariesprovider20/products-documents/1_00428_mapeflex-ms45_en_c114ba8de66846d397bcfae528eb0eb4.pdf?sfvrsn=bddb125f_0'],
-  ['Fosroc', 'Nitoseal MS600 — silyl-modified polyether, F25 HM / ASTM C920 Class 25, BS 6920 potable — TDS 06/2022', 'https://www.resapol.com/wp-content/uploads/2021/12/Nitoseal-MS600-tds.pdf'],
-  ['Fosroc', 'Thioflex 600 Gun Grade — 2-part polysulphide, ±30 % — TDS 04/2024 (Australia)', 'https://www.fosroc.com.au/sites/default/files/products_file_storage/Fosroc_Thioflex_600_Gun_Grade_TDS.pdf'],
-  ['Dow', 'DOWSIL™ 791 Silicone Weatherproofing Sealant — neutral silicone, ±50 %, ISO 11600-F&G 25LM — TDS 62-1636-01 E', 'https://www.resapol.com/wp-content/uploads/2021/12/62-1636-01-dowsil-791-silicone-weatherproofing-sealant-tds.pdf'],
-  ['MC-Bauchemie', 'Mycoflex 488 MS — 1-part MS polymer, DIN 18540 — TDS 18.09.2025', 'https://pim.mc-bauchemie.de/media/MCBAUCHEMIEData/DO/base/Mycoflex_488_MS_DE_DE_EN_TDS.pdf'],
-  ['Sharp Chemical (シャープ化学)', 'ヘンセイシリコーンNB-LM — 1成分形ノンブリード低モジュラス変成シリコーン, JIS A 5758 F-12.5E-8020 — catalogue', 'https://www.sharpchem.co.jp/products/img/14_3_115614.pdf'],
+  ['A', 'A-6 — 1-part polyurethane — PDS 10/2018', ''],
+  ['A', 'A-7 — 1-part polyurethane, F-25 HM / ASTM C920 Class 35 — PDS 07/2021', ''],
+  ['A', 'A-8 — 1-part acrylic, ±7.5 % — PDS 09/2020', ''],
+  ['B', 'B-4 — 1-part polyurethane, F20 HM — TDS 2022', ''],
+  ['B', 'B-5 — silylated-polymer hybrid, F20 HM — TDS 2026', ''],
+  ['C', 'C-3 — silyl-modified polyether, F25 HM / ASTM C920 Class 25, BS 6920 potable — TDS 06/2022', ''],
+  ['C', 'C-4 — 2-part polysulphide, ±30 % — TDS 04/2024 (Australia)', ''],
+  ['F', 'F-1 — neutral silicone, ±50 %, ISO 11600-F&G 25LM — TDS', ''],
+  ['D', 'D-2 — 1-part MS polymer, DIN 18540 — TDS 18.09.2025', ''],
+  ['G', 'G-1 — 1成分形ノンブリード低モジュラス変成シリコーン, JIS A 5758 F-12.5E-8020 — catalogue', ''],
   ['JIS', 'JIS A 5758:2016 建築用密封膠 — classes by movement (25 / 20 / 12.5E / 7.5P, LM / HM), durability classes 10030 / 9030 / 8020 / 7020', 'https://kikakurui.com/a5/A5758-2016-01.html']
 ];
 var SLT = { en: {}, zh: {}, ja: {} };
@@ -163,40 +163,40 @@ SLT.zh = {
   'sl.cta.sub': '報價、樣品與色卡、施工說明會、保證書申請', 'sl.cta.desc': 'Good Startup 提供繁體中文的標準施工規範、TDS、SDS 與保證檢核表，並代為向製造商申請專案限定保證書。', 'sl.cta.page': 'EXCEED 製造商產品頁',
   /* ---- the technology comparison (Versus) of this category ---- */
   'sl.vs.label': '技術比較', 'sl.vs.title': '為什麼是 AUTON 聚氨酯——與五種密封膠技術正面比較',
-  'sl.vs.sub': '密封膠市場有六種化學：一液聚氨酯、矽利康、變性矽利康／MS（矽烷改質聚醚）、雙液聚硫、壓克力，以及 Auto Chemical 以 LS 聚合物、不含可塑劑重新定義的一液聚氨酯。下表以 Sika、Mapei、Fosroc、Dow、MC-Bauchemie 與日本 JIS 認證品的公開 TDS 為對照（2026 年 9 月查閱），逐項註明產品與出處。',
+  'sl.vs.sub': '密封膠市場有六種化學：一液聚氨酯、矽利康、變性矽利康／MS（矽烷改質聚醚）、雙液聚硫、壓克力，以及 Auto Chemical 以 LS 聚合物、不含可塑劑重新定義的一液聚氨酯。下表以五家國際製造商與一項日本 JIS 認證品的公開 TDS 為對照（2026 年 9 月查閱）；製造商與產品以代號表示（製造商以英文字母、產品以「字母-編號」，例如 A-1），不列出其品牌、型號與文件連結。',
   'sl.fair': '公平原則：所有數字均為各製造商 TDS 印行值（23 °C）；模數的定義各家不同（M50、M100、割線模數、彈性模數），表中註明；同類別產品差異很大，以具代表性的產品為例。矽利康在玻璃、帷幕牆與極端紫外線環境有其優勢，本表如實列出。規範前請以最新版 TDS 核對。',
   'sl.vs.cardH': ['化學組成', '施工', '硬化', '注意事項'], 'sl.vs.tag': '本指南產品', 'sl.vs.vsTag': '對照',
-  'sl.vs.kpi': [['1,135%', '一般一液 PU 600–700%（Sika、Mapei TDS）', 'EXCEED 破斷伸長率（JIS A 1439）'], ['Shore A 15', '一般 PU 37–40、MS 24–43、矽利康 29', 'EXCEED 硬度——低模數的柔軟'], ['6,000 h', '對照產品的 TDS 無促進耐候時數', 'SWOM 促進耐候無異常（≈ 30 年換算）'], ['5 份', '台灣・新加坡第三方報告（101A-NB）', 'ASTM C920 Class 50、CNS 6985、自來水接觸']],
+  'sl.vs.kpi': [['1,135%', '一般一液 PU 600–700%（A-6、B-4 TDS）', 'EXCEED 破斷伸長率（JIS A 1439）'], ['Shore A 15', '一般 PU 37–40、MS 24–43、矽利康 29', 'EXCEED 硬度——低模數的柔軟'], ['6,000 h', '對照產品的 TDS 無促進耐候時數', 'SWOM 促進耐候無異常（≈ 30 年換算）'], ['5 份', '台灣・新加坡第三方報告（101A-NB）', 'ASTM C920 Class 50、CNS 6985、自來水接觸']],
   'sl.vs.barsLow': '越低越軟（低模數）', 'sl.vs.barsHigh': '越高越好', 'sl.vs.barsAlt': '同類第二例', 'sl.vs.barsNA': 'TDS 未公布', 'sl.vs.matrixTitle': '逐項對照表', 'sl.vs.matrixSub': '20 個項目，從化學到保證。左欄固定，表格可橫向捲動。',
   'sl.vs.classes': {
     ac: { name: 'AUTON 一液 PU（LS 聚合物）', chem: '一液濕氣硬化聚氨酯，高耐久樹脂 LS 聚合物（EXCEED）／LSCL 透明聚合物（CLIO NEO），不含可塑劑', apply: '打膠槍，320 ml 卡匣／6 L 桶／600 ml 腸衣；專用底漆隨箱附', cure: '指觸 5 h（23 °C）；完全硬化 3–7 天；防水效果 7 天', catch: '硬化較慢（低溫 24 h 指觸）；未硬化時忌醇類（矽利康、MS 同日禁用）；含溶劑' },
-    pu: { name: '一般一液聚氨酯', chem: '一液濕氣硬化聚氨酯（Sika i-Cure 等）；多含可塑劑', apply: '打膠槍，300／600 ml；底漆另購、依基材選', cure: '指觸 35–70 min；3.5 mm／24 h', catch: '可塑劑滲出（Bleed）→ 塗膜發黏、積塵；Sika 原則不建議上漆；含溶劑或異氰酸酯' },
-    sil: { name: '矽利康（中性）', chem: '一液中性硬化矽利康（DOWSIL 791 等）', apply: '打膠槍，310／600 ml；通常免底漆', cure: '指觸 30 min；2 mm／1 天、4 mm／3 天', catch: '不可塗裝；矽油滲出使多孔基材（混凝土、石材）撥水污染；不適合日後要塗裝的外牆' },
-    ms: { name: '變性矽利康／MS（矽烷改質聚醚）', chem: '一液矽烷改質聚醚（Mapeflex MS45、Nitoseal MS600、Mycoflex 488 MS；日本 NB-LM 型）', apply: '打膠槍；多孔基材需底漆；無溶劑、低氣味', cure: '指觸 30 min–3 h；3 mm／24 h', catch: 'HM 型模數高（0.6–0.75）；伸長 500–600%；耐候「優異」但無時數；NB 型才不滲出' },
+    pu: { name: '一般一液聚氨酯', chem: '一液濕氣硬化聚氨酯（A-6 等）；多含可塑劑', apply: '打膠槍，300／600 ml；底漆另購、依基材選', cure: '指觸 35–70 min；3.5 mm／24 h', catch: '可塑劑滲出（Bleed）→ 塗膜發黏、積塵；A 原則不建議上漆；含溶劑或異氰酸酯' },
+    sil: { name: '矽利康（中性）', chem: '一液中性硬化矽利康（F-1 等）', apply: '打膠槍，310／600 ml；通常免底漆', cure: '指觸 30 min；2 mm／1 天、4 mm／3 天', catch: '不可塗裝；矽油滲出使多孔基材（混凝土、石材）撥水污染；不適合日後要塗裝的外牆' },
+    ms: { name: '變性矽利康／MS（矽烷改質聚醚）', chem: '一液矽烷改質聚醚（B-5、C-3、D-2；日本 G-1 型）', apply: '打膠槍；多孔基材需底漆；無溶劑、低氣味', cure: '指觸 30 min–3 h；3 mm／24 h', catch: 'HM 型模數高（0.6–0.75）；伸長 500–600%；耐候「優異」但無時數；NB 型才不滲出' },
     ps: { name: '雙液聚硫（Polysulfide）', chem: '液態聚硫聚合物＋硬化劑，現場攪拌 5 分鐘', apply: '打膠槍或灌注，6 L 雙組分；可使用時間 2 h', cure: '初期硬化 24 h（25 °C）；完全 1 週（25 °C）、3 週（15 °C）', catch: '雙液配比與攪拌品質；硬化慢；主場是浸水與燃油環境（機場、水池）' },
-    acr: { name: '壓克力（水性）', chem: '一液水性壓克力分散體（Sikacryl S 等）', apply: '打膠槍，300 ml；免底漆；可塗裝', cure: '指觸 20 min；2 mm／24 h', catch: '伸縮能力僅 ±7.5%；不可用於水壓或長期浸水；UV 下可能變色——室內與低動態目地用' }
+    acr: { name: '壓克力（水性）', chem: '一液水性壓克力分散體（A-8 等）', apply: '打膠槍，300 ml；免底漆；可塗裝', cure: '指觸 20 min；2 mm／24 h', catch: '伸縮能力僅 ±7.5%；不可用於水壓或長期浸水；UV 下可能變色——室內與低動態目地用' }
   },
   'sl.vs.rowsH': ['項目', 'AUTON 一液 PU', '一般一液 PU', '矽利康', 'MS／變性矽利康', '雙液聚硫', '壓克力'],
   'sl.vs.rows': [
-    ['化學・成分', ['一液濕氣硬化 PU；LS 聚合物；不含可塑劑；EXCEED 另含 CR 寡聚物防污成分', '一液濕氣硬化 PU（Sika i-Cure、Mapei）；多含可塑劑', '一液中性矽利康', '一液矽烷改質聚醚（MS／STP／SMP）；無異氰酸酯、無矽利康', '雙液液態聚硫聚合物，現場攪拌', '一液水性壓克力分散體']],
-    ['伸縮能力（規格類別）', ['ASTM C920 Class 50（101A-NB，SGS 2020／GSL 2014／PSB 2004）；製造商可負載伸縮 ±25%；101A-NB JIS A 5758 F-12.5E-9030', 'ISO 9047 ±25%、ASTM C719 ±35%、Class 35（PRO-3）；F20 HM（PU 45 FT）', '±50%；ISO 11600-F&G 25LM（DOWSIL 791）', '±20%（MS45，F20 HM）；±25%（MS600，F25 HM／Class 25）；25%（Mycoflex）；12.5E（NB-LM）', '±30%（Thioflex 600）', '±7.5%（ISO 9046）']],
-    ['模數（柔軟度）', ['低模數：EXCEED M100 0.24 N/mm²、M50 0.18（窯業系外牆板）；101A-NB M50 0.13；CLIO NEO M50 0.66（透明・高模數）', '割線模數 0.60（Sikaflex-11 FC+）；彈性模數 0.7（PU 45 FT）', 'M100 0.45（啞鈴片）／0.35（接著體）', '0.75（MS45）；> 0.6（MS600）；< 0.5（Mycoflex，100%）；M50 0.15（NB-LM）', '未公布', '未公布']],
-    ['抗拉強度', ['2.37 N/mm²（EXCEED）；0.95（101A-NB）；2.00（CLIO NEO）', '1.5（Sikaflex-11 FC+）；3.8（PU 45 FT）', '1.9（啞鈴片）／0.75（接著體）', '1.5（MS45）；< 0.5（Mycoflex）；0.70（NB-LM）', '未公布', '未公布']],
-    ['破斷伸長率', ['1,135%（EXCEED）；771%（101A-NB）；243%（CLIO NEO）', '700%（Sikaflex-11 FC+、PU 45 FT）', '700%（啞鈴片）／380%（接著體）', '500%（MS45）；> 600%（MS600）；> 500%（Mycoflex）；540%（NB-LM）', '未公布', '未公布']],
-    ['硬度（Shore A）', ['15（EXCEED）；16（101A-NB）；50（CLIO NEO）', '37（Sikaflex-11 FC+）；40（PU 45 FT）', '29', '43（MS45）；32（MS600）；約 24（Mycoflex）', '15–20', '約 22']],
-    ['彈性復元', ['> 90%（EXCEED）；> 86%（101A-NB；JIS 85%）', '未公布', '未公布', '> 70%（Mycoflex）；58%（NB-LM）；JIS 25／20 級要求 ≥ 60%', '未公布', '塑性型（P）']],
-    ['耐候・耐久（時數）', ['SWOM 6,000 h 無異常（EXCEED、CLIO NEO；製造商換算約 30 年）；伸縮循環 12,000 次無異常；101A-NB 耐久性區分 9030', '「耐候性良好」（Sika）、「UV 優異」（Mapei）——無時數', '矽利康本體耐候佳，無時數；滲油污染是外觀劣化的主因', '「非常高的耐候、耐老化」（MC）、「UV 優異」（Mapei）——無時數；NB-LM 8020', '「高耐老化」——無時數', 'UV 下可能變色（Sika TDS）']],
-    ['非污染（可塑劑・矽油）', ['不含可塑劑（Perfect Non-Bleed）；EXCEED 加 CR 寡聚物抑制初期發黏；CLIO NEO 不含污染成分', '含可塑劑者會隨時間滲出：塗膜發黏、積塵、目地變黑†', '矽油滲出：多孔基材（混凝土、大理石、花崗岩）撥水污染（DOWSIL TDS 明示）', 'NB 型不滲出；一般型含可塑劑†', '含可塑劑†', '—']],
-    ['可塗裝', ['可：101A-NB 塗料附著性優異、廣泛塗料適應（無彈性塗料可能龜裂）；EXCEED 可，製造商提供塗料附著確認一覽；CLIO NEO 不建議他牌塗料', 'Sika：彈性密封膠原則上不上漆（塗料伸縮能力有限）；Mapei：完全硬化後彈性塗料', '不可', '可，完全硬化後以彈性塗料（Mapei Elastocolor）', '有限†', '可（塗料相容性確認）']],
-    ['透明選項', ['CLIO NEO：無色透明、不黃變，10 mm 厚仍可辨字；不含污染成分', '無', '透明矽利康：厚塗白濁、有污染', '透明 MS（Mapeflex MS Crystal 等）†', '無', '無']],
-    ['底漆', ['專用 OP-2019／OP-2020：100 ml 隨箱附；免底漆可接著但強烈建議；他牌底漆未測試（不在保證內）', 'Sika Primer-3 N／Aktivator-205／Primer-215（另購）；Mapei Primer A／M／P', '通常免底漆（DOWSIL 791）', '多孔基材需底漆：Primerseal／Actiprimer（MS45）；Primer MS2 必要（MS600）；Mycoflex 251', 'Primer 4／7／13（依基材、浸水）', '免底漆']],
-    ['指觸乾燥', ['5 h（23 °C）、24 h（5 °C）；CLIO NEO 3 h', '70 min（Sikaflex-11 FC+）；35 min（PU 45 FT）', '30 min', '35 min（MS45）；2–3 h（MS600）；30 min（Mycoflex）；1.5 h（NB-LM）', '初期硬化 24 h（25 °C）', '20 min']],
-    ['完全硬化', ['3–7 天（23 °C）、17–21 天（5 °C）；防水效果 7 天', '3.5 mm／24 h（Sika）；8.5 mm／7 天（Mapei）', '4 mm／3 天', '3 mm／24 h、7.5 mm／7 天（MS45）；浸水 14 天（MS600）', '1 週（25 °C）、3 週（15 °C）', '2 mm／24 h']],
-    ['施工溫度・環境', ['0 °C 以上（施工要領）；保證檢核 5–35 °C、RH ≤ 80%；忌醇類氣體（同日禁矽利康／MS）', '+5 ～ +40 °C', '+5 ～ +40 °C', '+5 ～ +35 °C（MS45）；5–50 °C（MS600）；+5 ～ +40（Mycoflex）', '5–50 °C', '+5 ～ +35 °C（基材 ≤ 30）']],
+    ['化學・成分', ['一液濕氣硬化 PU；LS 聚合物；不含可塑劑；EXCEED 另含 CR 寡聚物防污成分', '一液濕氣硬化 PU（A-6、B-4）；多含可塑劑', '一液中性矽利康', '一液矽烷改質聚醚（MS／STP／SMP）；無異氰酸酯、無矽利康', '雙液液態聚硫聚合物，現場攪拌', '一液水性壓克力分散體']],
+    ['伸縮能力（規格類別）', ['ASTM C920 Class 50（101A-NB，SGS 2020／GSL 2014／PSB 2004）；製造商可負載伸縮 ±25%；101A-NB JIS A 5758 F-12.5E-9030', 'ISO 9047 ±25%、ASTM C719 ±35%、Class 35（PRO-3）；F20 HM（B-4）', '±50%；ISO 11600-F&G 25LM（F-1）', '±20%（B-5，F20 HM）；±25%（C-3，F25 HM／Class 25）；25%（D-2）；12.5E（G-1）', '±30%（C-4）', '±7.5%（ISO 9046）']],
+    ['模數（柔軟度）', ['低模數：EXCEED M100 0.24 N/mm²、M50 0.18（窯業系外牆板）；101A-NB M50 0.13；CLIO NEO M50 0.66（透明・高模數）', '割線模數 0.60（A-6）；彈性模數 0.7（B-4）', 'M100 0.45（啞鈴片）／0.35（接著體）', '0.75（B-5）；> 0.6（C-3）；< 0.5（D-2，100%）；M50 0.15（G-1）', '未公布', '未公布']],
+    ['抗拉強度', ['2.37 N/mm²（EXCEED）；0.95（101A-NB）；2.00（CLIO NEO）', '1.5（A-6）；3.8（B-4）', '1.9（啞鈴片）／0.75（接著體）', '1.5（B-5）；< 0.5（D-2）；0.70（G-1）', '未公布', '未公布']],
+    ['破斷伸長率', ['1,135%（EXCEED）；771%（101A-NB）；243%（CLIO NEO）', '700%（A-6、B-4）', '700%（啞鈴片）／380%（接著體）', '500%（B-5）；> 600%（C-3）；> 500%（D-2）；540%（G-1）', '未公布', '未公布']],
+    ['硬度（Shore A）', ['15（EXCEED）；16（101A-NB）；50（CLIO NEO）', '37（A-6）；40（B-4）', '29', '43（B-5）；32（C-3）；約 24（D-2）', '15–20', '約 22']],
+    ['彈性復元', ['> 90%（EXCEED）；> 86%（101A-NB；JIS 85%）', '未公布', '未公布', '> 70%（D-2）；58%（G-1）；JIS 25／20 級要求 ≥ 60%', '未公布', '塑性型（P）']],
+    ['耐候・耐久（時數）', ['SWOM 6,000 h 無異常（EXCEED、CLIO NEO；製造商換算約 30 年）；伸縮循環 12,000 次無異常；101A-NB 耐久性區分 9030', '「耐候性良好」（A-6）、「UV 優異」（B-4）——無時數', '矽利康本體耐候佳，無時數；滲油污染是外觀劣化的主因', '「非常高的耐候、耐老化」（D-2）、「UV 優異」（B-5）——無時數；G-1 8020', '「高耐老化」——無時數', 'UV 下可能變色（A-8 TDS）']],
+    ['非污染（可塑劑・矽油）', ['不含可塑劑（Perfect Non-Bleed）；EXCEED 加 CR 寡聚物抑制初期發黏；CLIO NEO 不含污染成分', '含可塑劑者會隨時間滲出：塗膜發黏、積塵、目地變黑†', '矽油滲出：多孔基材（混凝土、大理石、花崗岩）撥水污染（F-1 TDS 明示）', 'NB 型不滲出；一般型含可塑劑†', '含可塑劑†', '—']],
+    ['可塗裝', ['可：101A-NB 塗料附著性優異、廣泛塗料適應（無彈性塗料可能龜裂）；EXCEED 可，製造商提供塗料附著確認一覽；CLIO NEO 不建議他牌塗料', 'A-6：彈性密封膠原則上不上漆（塗料伸縮能力有限）；B-4：完全硬化後彈性塗料', '不可', '可，完全硬化後以彈性塗料（B-T2）', '有限†', '可（塗料相容性確認）']],
+    ['透明選項', ['CLIO NEO：無色透明、不黃變，10 mm 厚仍可辨字；不含污染成分', '無', '透明矽利康：厚塗白濁、有污染', '透明 MS（B-6 等）†', '無', '無']],
+    ['底漆', ['專用 OP-2019／OP-2020：100 ml 隨箱附；免底漆可接著但強烈建議；他牌底漆未測試（不在保證內）', 'A-P1／A-P2／A-P3（另購）；B-P1／B-P2／B-P3', '通常免底漆（F-1）', '多孔基材需底漆：Primerseal／Actiprimer（B-5）；Primer MS2 必要（C-3）；D-P1', 'Primer 4／7／13（依基材、浸水）', '免底漆']],
+    ['指觸乾燥', ['5 h（23 °C）、24 h（5 °C）；CLIO NEO 3 h', '70 min（A-6）；35 min（B-4）', '30 min', '35 min（B-5）；2–3 h（C-3）；30 min（D-2）；1.5 h（G-1）', '初期硬化 24 h（25 °C）', '20 min']],
+    ['完全硬化', ['3–7 天（23 °C）、17–21 天（5 °C）；防水效果 7 天', '3.5 mm／24 h（A-6）；8.5 mm／7 天（B-4）', '4 mm／3 天', '3 mm／24 h、7.5 mm／7 天（B-5）；浸水 14 天（C-3）', '1 週（25 °C）、3 週（15 °C）', '2 mm／24 h']],
+    ['施工溫度・環境', ['0 °C 以上（施工要領）；保證檢核 5–35 °C、RH ≤ 80%；忌醇類氣體（同日禁矽利康／MS）', '+5 ～ +40 °C', '+5 ～ +40 °C', '+5 ～ +35 °C（B-5）；5–50 °C（C-3）；+5 ～ +40（D-2）', '5–50 °C', '+5 ～ +35 °C（基材 ≤ 30）']],
     ['成分・混合', ['單液，開匣即用', '單液', '單液', '單液', '雙液：主劑 5.5 L ＋ 硬化劑 0.5 L，慢速攪拌 5 分鐘；可使用時間 2 h', '單液']],
-    ['包裝', ['320 ml 卡匣 × 10（附底漆 100 ml、噴嘴 10、刷）；6 L 桶 × 2（附底漆 4 罐、刷 2）；600 ml 腸衣 × 20（101A-NB）', '300 ml 卡匣；600 ml 腸衣', '310 ml 卡匣；600 ml 腸衣', '300 ml × 12；600 ml × 20（MS45）；600 ml × 10（MS600）；600 ml × 12（Mycoflex）', '6 L 雙組分套組', '300 ml × 12']],
-    ['VOC・登錄', ['JSIA F☆☆☆☆（EXCEED JSIA-001019、CLIO NEO JSIA-001026、101A-NB JSIA-001018）；溶劑型（通風、禁火）', 'EMICODE EC1PLUS（Sika）；無溶劑（Mapei）', '—', 'EMICODE EC1 Plus（MS45、Mycoflex）；無溶劑、無異氰酸酯', '—', '水性']],
-    ['第三方試驗・標準', ['101A-NB：ASTM C920 Class 50（SGS 高雄 2020、GSL 2014、PSB 2004）、CNS 6985（SGS 2014）、JIS A 5754／CNS 8904／自來水溶出（SGS 2019，彰濱淨水場）；JIS A 5758 F-12.5E-9030（CE0308034）', 'ISO 11600 F-25 HM、ASTM C920 Class 35（PRO-3）；F20 HM（PU 45 FT）', 'ISO 11600-F&G 25LM', 'ISO 11600 F20／F25 HM；ASTM C920 Class 25；BS 6920 飲水（MS600）；DIN 18540（Mycoflex）；JIS F-12.5E-8020（NB-LM）', '—', '—']],
+    ['包裝', ['320 ml 卡匣 × 10（附底漆 100 ml、噴嘴 10、刷）；6 L 桶 × 2（附底漆 4 罐、刷 2）；600 ml 腸衣 × 20（101A-NB）', '300 ml 卡匣；600 ml 腸衣', '310 ml 卡匣；600 ml 腸衣', '300 ml × 12；600 ml × 20（B-5）；600 ml × 10（C-3）；600 ml × 12（D-2）', '6 L 雙組分套組', '300 ml × 12']],
+    ['VOC・登錄', ['JSIA F☆☆☆☆（EXCEED JSIA-001019、CLIO NEO JSIA-001026、101A-NB JSIA-001018）；溶劑型（通風、禁火）', 'EMICODE EC1PLUS（A-6）；無溶劑（B-4）', '—', 'EMICODE EC1 Plus（B-5、D-2）；無溶劑、無異氰酸酯', '—', '水性']],
+    ['第三方試驗・標準', ['101A-NB：ASTM C920 Class 50（SGS 高雄 2020、GSL 2014、PSB 2004）、CNS 6985（SGS 2014）、JIS A 5754／CNS 8904／自來水溶出（SGS 2019，彰濱淨水場）；JIS A 5758 F-12.5E-9030（CE0308034）', 'ISO 11600 F-25 HM、ASTM C920 Class 35（PRO-3）；F20 HM（B-4）', 'ISO 11600-F&G 25LM', 'ISO 11600 F20／F25 HM；ASTM C920 Class 25；BS 6920 飲水（C-3）；DIN 18540（D-2）；JIS F-12.5E-8020（G-1）', '—', '—']],
     ['保證', ['EXCEED：專案限定材料保證 10 年（期待耐用 30 年為設計值）；Good Startup 台灣確認', '依製造商', '依製造商', '依製造商', '依製造商', '依製造商']]
   ],
   'sl.vs.bars': { title: '數據對照（各類別代表產品的 TDS 印行值）', items: [['elong', '破斷伸長率', '%'], ['tensile', '抗拉強度', 'N/mm²'], ['shore', '硬度', 'Shore A'], ['recovery', '彈性復元', '%'], ['weatherH', '促進耐候試驗', 'h'], ['skinH', '指觸乾燥', 'h']], note: '硬度越低表示越柔軟（低模數）；指觸乾燥越短越快但可作業時間也越短。耐候時數：對照產品 TDS 未公布，以「TDS 未公布」表示——不是沒有耐候性，而是沒有公布數據。' },
@@ -206,7 +206,7 @@ SLT.zh = {
     gc: ['一液、開匣即用：沒有雙液配比與可使用時間（聚硫 2 h）的報廢，沒有攪拌設備；每箱附底漆、噴嘴、刷。', '工期：指觸乾燥 5 h（23 °C）、24 h（5 °C）——比矽利康、MS 的 30 分鐘慢，但抹刀可作業時間長、接縫不趕；完全硬化 3–7 天，塗裝與通水排在之後。', '施工窗口：0 °C 以上、RH 85% 以下（施工要領）；保證檢核 5–35 °C、RH ≤ 80%；雨天與朝露未乾時不施工——本頁的工程模擬依氣溫排程。', '現場管理的一條鐵律：同一天不用矽利康、變性矽利康，不用含醇溶劑——醇類氣體使聚氨酯硬化不良，且自動排除保證。', '紀錄即保證：施工紀錄及檢核表——氣溫、濕度、LOT 照片、目地尺寸照片、底漆照片、完工照片。填好，10 年保證就成立。', '台灣的第三方報告齊全（101A-NB：SGS、GSL；EXCEED：JSIA、ASTM C920 class 50），送審不必重做試驗。'],
     app: ['撤去要徹底：小口面殘留的舊密封膠與舊底漆會使新密封膠剝離——刀切兩側、拉出、削薄小口面。', '背襯材兩件事：調深度（8–15 mm）、保二面接著。目地變寬時補背襯材，別讓三面接著發生。', '底漆 OP-2019／OP-2020：無塗斑、無漏塗、無過量；乾燥 15 分鐘以上（冬季 30 分鐘以上）；當天沒打膠或被雨淋濕就重塗。', '噴嘴抵住目地底，連續打、不間斷、不夾氣泡；抹刀第一次壓入趕出空氣，第二次抹平。', '膠帶在表面硬化前撕——硬化後撕會拉絲、毀掉目地邊。', '開封當天用完；未硬化的聚氨酯忌醇：矽利康、變性矽利康不同日施工，工具用不含醇的溶劑清潔。'] },
   'sl.vs.honest': { title: '什麼時候別的技術更合適', text: '玻璃的結構性接著、帷幕牆的玻璃周圍與極端紫外線暴露：矽利康。全面禁止溶劑氣味、無異氰酸酯要求的室內：MS／變性矽利康。機場鋪面、燃油設施、長期浸水的大型接縫：雙液聚硫。室內牆面的裝修裂縫、低動態目地：壓克力。AUTON 一液聚氨酯的主場是外牆板板間目地、窗框周圍、PCa／RC 目地、需塗裝的目地、貫穿部的透明收邊與水處理構造物——要不污染、要可塗裝、要 30 年，而且要有紀錄與保證。' },
-  'sl.vs.src': { title: '數據出處', sub: '各製造商公開文件（2026 年 9 月查閱）；† 為一般實務經驗值，非製造商規範。' }
+  'sl.vs.src': { title: '數據出處', sub: '各製造商公開文件（2026 年 9 月查閱）；製造商與產品以代號表示（製造商以英文字母、產品以「字母-編號」，例如 A-1），不列出其品牌、型號與文件連結；† 為一般實務經驗值，非製造商規範。' }
 };
 SLS_T.zh = {
   siding: { name: '外牆板板間目地翻新', problem: '纖維水泥外牆板的板間目地 5–6 年後硬化、瘦縮、龜裂：可塑劑流出、紫外線、牆面伸縮。雨水由目地滲入通氣層與下地，外牆材小口吸水。翻新時既有密封膠要撤除並重新施打。', solution: '依 EXCEED 標準施工規範：撤去既有密封膠、清掃、背襯材調整目地形狀（寬 10–20 mm、深 8–15 mm）並確保二面接著、遮蔽膠帶、專用底漆 {OP2019}（乾燥 ≥ 15 min、冬 ≥ 30 min）、{EX} 連續填充、抹刀兩次壓平、硬化前撕膠帶。留下施工紀錄，申請 10 年專案限定保證。' },
