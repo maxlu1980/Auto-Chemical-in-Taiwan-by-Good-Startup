@@ -1,0 +1,206 @@
+{
+ "character": "AUTO jobsite worker (man, 35)",
+ "height_m": 1.71,
+ "scale_from_source_units": 0.105155,
+ "bones": 53,
+ "meshes": {
+  "body": {
+   "vertices": 9205,
+   "triangles": 16932,
+   "unweighted_vertices": 0
+  },
+  "eyes": {
+   "vertices": 1076,
+   "triangles": 2040,
+   "unweighted_vertices": 0
+  },
+  "brows": {
+   "vertices": 126,
+   "triangles": 192,
+   "unweighted_vertices": 0
+  },
+  "lashes": {
+   "vertices": 250,
+   "triangles": 368,
+   "unweighted_vertices": 0
+  },
+  "hair": {
+   "vertices": 2061,
+   "triangles": 3344,
+   "unweighted_vertices": 0
+  },
+  "outfit": {
+   "vertices": 4035,
+   "triangles": 7168,
+   "unweighted_vertices": 0
+  },
+  "shoes": {
+   "vertices": 1904,
+   "triangles": 3320,
+   "unweighted_vertices": 0
+  }
+ },
+ "triangles_total": 33364,
+ "vertices_total": 18657,
+ "textures": [
+  {
+   "file": "asian_male_35_diffuse.png",
+   "px": [
+    1024,
+    1024
+   ],
+   "bytes": 55206,
+   "ops": 0
+  },
+  {
+   "file": "brown_eye.png",
+   "px": [
+    256,
+    256
+   ],
+   "bytes": 3914,
+   "ops": 1
+  },
+  {
+   "file": "eyebrow001.png",
+   "px": [
+    256,
+    256
+   ],
+   "bytes": 9434,
+   "ops": 1
+  },
+  {
+   "file": "eyelashes01.png",
+   "px": [
+    256,
+    256
+   ],
+   "bytes": 18040,
+   "ops": 0
+  },
+  {
+   "file": "short02_diffuse.png",
+   "px": [
+    1024,
+    1024
+   ],
+   "bytes": 114956,
+   "ops": 1
+  },
+  {
+   "file": "male_casualsuit06_diffuse.png",
+   "px": [
+    1024,
+    1024
+   ],
+   "bytes": 44460,
+   "ops": 5
+  },
+  {
+   "file": "male_casualsuit06_normal.png",
+   "px": [
+    1024,
+    1024
+   ],
+   "bytes": 36558,
+   "ops": 1
+  },
+  {
+   "file": "male_casualsuit06_ao.png",
+   "px": [
+    512,
+    512
+   ],
+   "bytes": 7460,
+   "ops": 0
+  },
+  {
+   "file": "shoes04_diffuse.png",
+   "px": [
+    512,
+    512
+   ],
+   "bytes": 16142,
+   "ops": 1
+  },
+  {
+   "file": "shoes04_normal.png",
+   "px": [
+    512,
+    512
+   ],
+   "bytes": 27004,
+   "ops": 1
+  }
+ ],
+ "quantized": true,
+ "tex_max": 1024,
+ "glb_bytes": 1115736,
+ "targets_applied": [
+  [
+   "macrodetails/asian-male-young",
+   0.8409
+  ],
+  [
+   "macrodetails/asian-male-old",
+   0.1493
+  ],
+  [
+   "macrodetails/universal-male-young-averagemuscle-averageweight",
+   0.676
+  ],
+  [
+   "macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions",
+   0.1988
+  ],
+  [
+   "macrodetails/universal-male-young-maxmuscle-averageweight",
+   0.1649
+  ],
+  [
+   "macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions",
+   0.0485
+  ],
+  [
+   "macrodetails/universal-male-old-averagemuscle-averageweight",
+   0.12
+  ],
+  [
+   "macrodetails/proportions/male-old-averagemuscle-averageweight-idealproportions",
+   0.0353
+  ],
+  [
+   "macrodetails/universal-male-old-maxmuscle-averageweight",
+   0.0293
+  ],
+  [
+   "head/head-oval",
+   0.2
+  ],
+  [
+   "chin/chin-width-incr",
+   0.3
+  ],
+  [
+   "nose/nose-scale-horiz-incr",
+   0.1
+  ],
+  [
+   "mouth/mouth-scale-horiz-incr",
+   0.05
+  ],
+  [
+   "cheek/l-cheek-bones-incr",
+   0.25
+  ],
+  [
+   "cheek/r-cheek-bones-incr",
+   0.25
+  ]
+ ],
+ "notes": [
+  "body faces hidden under proxies: 4912 of 13378",
+  "scalp tint on 1741 body vertices"
+ ]
+}

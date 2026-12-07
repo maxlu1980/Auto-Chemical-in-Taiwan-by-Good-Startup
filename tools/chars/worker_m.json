@@ -1,0 +1,273 @@
+{
+ "name": "AUTO jobsite worker (man, 35)",
+ "height_m": 1.71,
+ "rig": "game_engine",
+ "macro": {
+  "gender": 1.0,
+  "age": 0.5769,
+  "muscle": 0.6,
+  "weight": 0.5,
+  "height": 0.5,
+  "proportions": 0.65,
+  "cupsize": 0.5,
+  "firmness": 0.5,
+  "race": {
+   "asian": 1.0,
+   "caucasian": 0.0,
+   "african": 0.0
+  }
+ },
+ "details": [
+  [
+   "head/head-oval",
+   0.2
+  ],
+  [
+   "chin/chin-width-incr",
+   0.3
+  ],
+  [
+   "nose/nose-scale-horiz-incr",
+   0.1
+  ],
+  [
+   "mouth/mouth-scale-horiz-incr",
+   0.05
+  ],
+  [
+   "cheek/l-cheek-bones-incr",
+   0.25
+  ],
+  [
+   "cheek/r-cheek-bones-incr",
+   0.25
+  ]
+ ],
+ "skin": {
+  "mhmat": "skins/asian_male_35/asian_male_35.mhmat",
+  "tex": 1024,
+  "roughness": 0.58
+ },
+ "scalp": {
+  "from": "hair",
+  "rgb": [
+   0.05,
+   0.045,
+   0.045
+  ]
+ },
+ "proxies": [
+  {
+   "name": "eyes",
+   "mhclo": "eyes/high-poly/high-poly.mhclo",
+   "texture": "eyes/materials/brown_eye.png",
+   "ops": [
+    {
+     "tint_sat": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "rgb": [
+      0.36,
+      0.22,
+      0.13
+     ],
+     "gain": 0.8
+    }
+   ],
+   "alpha": "MASK",
+   "roughness": 0.08,
+   "tex": 256
+  },
+  {
+   "name": "brows",
+   "mhclo": "eyebrows/eyebrow001/eyebrow001.mhclo",
+   "alpha": "BLEND",
+   "tex": 256,
+   "roughness": 0.7,
+   "normal": false,
+   "ops": [
+    {
+     "recolor": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "dark": [
+      0.03,
+      0.025,
+      0.025
+     ],
+     "light": [
+      0.16,
+      0.12,
+      0.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lashes",
+   "mhclo": "eyelashes/eyelashes01/eyelashes01.mhclo",
+   "alpha": "BLEND",
+   "tex": 256,
+   "roughness": 0.7,
+   "double": true
+  },
+  {
+   "name": "hair",
+   "mhclo": "hair/short02/short02.mhclo",
+   "alpha": "MASK",
+   "tex": 1024,
+   "roughness": 0.6,
+   "double": true,
+   "cutoff": 0.3,
+   "ops": [
+    {
+     "recolor": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "dark": [
+      0.018,
+      0.016,
+      0.016
+     ],
+     "light": [
+      0.2,
+      0.18,
+      0.17
+     ]
+    }
+   ]
+  },
+  {
+   "name": "outfit",
+   "mhclo": "clothes/male_casualsuit06/male_casualsuit06.mhclo",
+   "tex": 1024,
+   "roughness": 0.86,
+   "ops": [
+    {
+     "inpaint": [
+      0.195,
+      0.115,
+      0.3,
+      0.165
+     ]
+    },
+    {
+     "inpaint": [
+      0.445,
+      0.118,
+      0.625,
+      0.2
+     ]
+    },
+    {
+     "inpaint": [
+      0.728,
+      0.148,
+      0.754,
+      0.182
+     ]
+    },
+    {
+     "inpaint": [
+      0.487,
+      0.451,
+      0.543,
+      0.476
+     ],
+     "thr": 22
+    },
+    {
+     "fill": [
+      0.83,
+      0.955,
+      1.0,
+      1.0
+     ],
+     "rgb": [
+      0.8,
+      0.8,
+      0.8
+     ]
+    }
+   ],
+   "normal_ops": [
+    {
+     "fill": [
+      0.83,
+      0.955,
+      1.0,
+      1.0
+     ],
+     "rgb": [
+      0.5,
+      0.5,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shoes",
+   "mhclo": "clothes/shoes04/shoes04.mhclo",
+   "tex": 512,
+   "roughness": 0.42,
+   "ops": [
+    {
+     "inpaint_all": [
+      0.385,
+      0.53,
+      0.545,
+      0.715
+     ]
+    }
+   ],
+   "normal_ops": [
+    {
+     "fill": [
+      0.385,
+      0.53,
+      0.545,
+      0.715
+     ],
+     "rgb": [
+      0.5,
+      0.5,
+      1.0
+     ]
+    }
+   ]
+  }
+ ],
+ "preview": {
+  "skin": [
+   0.8,
+   0.6,
+   0.47
+  ],
+  "top": [
+   0.93,
+   0.93,
+   0.9
+  ],
+  "bottom": [
+   0.12,
+   0.12,
+   0.14
+  ],
+  "sleeve": 0.5,
+  "shoe": [
+   0.07,
+   0.07,
+   0.08
+  ]
+ }
+}

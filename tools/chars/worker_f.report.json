@@ -1,0 +1,237 @@
+{
+ "character": "AUTO jobsite worker (woman, 35)",
+ "height_m": 1.58,
+ "scale_from_source_units": 0.105657,
+ "bones": 53,
+ "meshes": {
+  "body": {
+   "vertices": 9162,
+   "triangles": 16848,
+   "unweighted_vertices": 0
+  },
+  "eyes": {
+   "vertices": 1076,
+   "triangles": 2040,
+   "unweighted_vertices": 0
+  },
+  "brows": {
+   "vertices": 126,
+   "triangles": 192,
+   "unweighted_vertices": 0
+  },
+  "lashes": {
+   "vertices": 250,
+   "triangles": 368,
+   "unweighted_vertices": 0
+  },
+  "hair": {
+   "vertices": 4049,
+   "triangles": 5352,
+   "unweighted_vertices": 0
+  },
+  "outfit": {
+   "vertices": 2406,
+   "triangles": 4236,
+   "unweighted_vertices": 0
+  },
+  "shoes": {
+   "vertices": 1744,
+   "triangles": 3064,
+   "unweighted_vertices": 0
+  }
+ },
+ "triangles_total": 32100,
+ "vertices_total": 18813,
+ "textures": [
+  {
+   "file": "asian_female_35_diffuse.png",
+   "px": [
+    1024,
+    1024
+   ],
+   "bytes": 48282,
+   "ops": 0
+  },
+  {
+   "file": "brown_eye.png",
+   "px": [
+    256,
+    256
+   ],
+   "bytes": 3914,
+   "ops": 1
+  },
+  {
+   "file": "eyebrow006.png",
+   "px": [
+    256,
+    256
+   ],
+   "bytes": 3832,
+   "ops": 1
+  },
+  {
+   "file": "eyelashes02.png",
+   "px": [
+    256,
+    256
+   ],
+   "bytes": 15856,
+   "ops": 0
+  },
+  {
+   "file": "ponytail01_diffuse.png",
+   "px": [
+    1024,
+    1024
+   ],
+   "bytes": 233412,
+   "ops": 1
+  },
+  {
+   "file": "female_casualsuit01_diffuse.png",
+   "px": [
+    1024,
+    1024
+   ],
+   "bytes": 75246,
+   "ops": 5
+  },
+  {
+   "file": "female_casualsuit01_normal.png",
+   "px": [
+    1024,
+    1024
+   ],
+   "bytes": 26196,
+   "ops": 1
+  },
+  {
+   "file": "female_casualsuit01_ao.png",
+   "px": [
+    512,
+    512
+   ],
+   "bytes": 6056,
+   "ops": 0
+  },
+  {
+   "file": "shoes02_diffuse.png",
+   "px": [
+    512,
+    512
+   ],
+   "bytes": 31934,
+   "ops": 0
+  }
+ ],
+ "quantized": true,
+ "tex_max": 1024,
+ "glb_bytes": 1223720,
+ "targets_applied": [
+  [
+   "macrodetails/asian-female-young",
+   0.8409
+  ],
+  [
+   "macrodetails/asian-female-old",
+   0.1493
+  ],
+  [
+   "macrodetails/universal-female-young-minmuscle-averageweight",
+   0.0759
+  ],
+  [
+   "macrodetails/proportions/female-young-minmuscle-averageweight-idealproportions",
+   0.0298
+  ],
+  [
+   "breast/female-young-minmuscle-averageweight-averagecup-maxfirmness",
+   0.0134
+  ],
+  [
+   "macrodetails/universal-female-young-averagemuscle-minweight",
+   0.0595
+  ],
+  [
+   "macrodetails/proportions/female-young-averagemuscle-minweight-idealproportions",
+   0.0233
+  ],
+  [
+   "breast/female-young-averagemuscle-minweight-averagecup-maxfirmness",
+   0.0105
+  ],
+  [
+   "macrodetails/universal-female-young-averagemuscle-averageweight",
+   0.699
+  ],
+  [
+   "macrodetails/height/female-young-averagemuscle-averageweight-minheight",
+   0.014
+  ],
+  [
+   "macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions",
+   0.2742
+  ],
+  [
+   "breast/female-young-averagemuscle-averageweight-mincup-averagefirmness",
+   0.0551
+  ],
+  [
+   "breast/female-young-averagemuscle-averageweight-mincup-maxfirmness",
+   0.0134
+  ],
+  [
+   "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness",
+   0.1237
+  ],
+  [
+   "macrodetails/universal-female-old-minmuscle-averageweight",
+   0.0135
+  ],
+  [
+   "macrodetails/universal-female-old-averagemuscle-minweight",
+   0.0106
+  ],
+  [
+   "macrodetails/universal-female-old-averagemuscle-averageweight",
+   0.1241
+  ],
+  [
+   "macrodetails/proportions/female-old-averagemuscle-averageweight-idealproportions",
+   0.0487
+  ],
+  [
+   "breast/female-old-averagemuscle-averageweight-averagecup-maxfirmness",
+   0.022
+  ],
+  [
+   "head/head-oval",
+   0.25
+  ],
+  [
+   "chin/chin-width-decr",
+   0.1
+  ],
+  [
+   "nose/nose-scale-horiz-decr",
+   0.1
+  ],
+  [
+   "mouth/mouth-angles-up",
+   0.08
+  ],
+  [
+   "cheek/l-cheek-volume-incr",
+   0.15
+  ],
+  [
+   "cheek/r-cheek-volume-incr",
+   0.15
+  ]
+ ],
+ "notes": [
+  "body faces hidden under proxies: 4954 of 13378",
+  "scalp tint on 1142 body vertices"
+ ]
+}
