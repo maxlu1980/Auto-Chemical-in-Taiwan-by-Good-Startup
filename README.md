@@ -27,7 +27,8 @@
 │   ├── chars/            人物模型（base64 腳本檔，由 build.py 產生）：訓練場施工人員（v95–v96）、Max 與軟體公司的業務的身體（v97），見 tools/chars/
 │   └── docgen/           文件產生器的程式庫與字型（docx、pdfmake、Noto Sans CJK 子集）
 ├── src/                  原始碼：_pre.html／_boot.html／_post.html 為頁面骨架，_order.txt 為模組順序，其餘為模組
-│   ├── css_extra_add.css, css_final.css   附加樣式表（依序接在頁面樣式之後）
+│   ├── css_extra_add.css, css_final.css, css_evo.css   附加樣式表（依序接在頁面樣式之後；css_evo.css 是 v99 進化後的介面）
+│   ├── evo.js            解決方案導覽（工地／產品／優勢／工序四個入口與搜尋）、頁首、手機的底部工具列與章節面板、長表格的收合（v99）
 │   ├── engine_*.js       3D 引擎：程序化材質、構件、檢驗模型與動畫
 │   ├── data_*.js, m3d_*.js, mod_*.js      各指南的資料、3D 與互動模組
 │   ├── doc_*.js          文件模型與輸出
@@ -94,6 +95,7 @@ python3 build.py
 python3 tests/qa2.py tests/out/q_desk desk zh,en,ja '#/ureax-hg,#/protect-one,#/sealant,#/adhesive' shots   # 版面、i18n、錯誤
 python3 tests/sc3.py                                                                                           # 開場音樂離線渲染
 python3 tests/open_chk.py tests/out/open desk                                                                   # 起始順序：載入 → 御徒町標題 → 飛行（途中飛越台灣）→ 臺北
+python3 tests/evo_chk.py tests/out/evo desk                                                                     # 解決方案導覽與進化後的介面（v99；另跑 mobile）
 TK_FILE=build/test_min.html python3 tests/tk2.py tests/out/g zh desk "$(cat tests/plans/zy_fix.json)"         # 遊戲流程
 ```
 

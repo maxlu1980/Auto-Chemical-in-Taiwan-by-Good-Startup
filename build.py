@@ -5,7 +5,7 @@
 #
 # The page is one HTML file: the modules listed in src/_order.txt are concatenated between src/_pre.html and src/_post.html,
 # the start loader (src/_boot.html) goes in after the font links, the code is cut into parts at whole-module boundaries (each part
-# reporting to the loader as it runs), and the two style sheets src/css_extra_add.css and src/css_final.css are appended to the
+# reporting to the loader as it runs), and the style sheets src/css_extra_add.css, src/css_final.css and src/css_evo.css (v99: the evolved interface) are appended to the
 # page's own. Minification (terser; comments and spare whitespace only — no renaming, the code is the same code) produces the
 # published page. docs/index.html carries the document skeleton (doctype, head, meta) for GitHub Pages; build/guide.min.html is the
 # same content without the skeleton, for hosts that wrap the page themselves (claude.ai artifacts). test_local.html / test_min.html
@@ -53,7 +53,7 @@ def assemble():
     if parts:
         pre = pre.rstrip()[:-len('<script>')]; split_body = parts[0] + split_body
     post = post + '\n<script>window.__boot&&__boot.loaded()</script>\n'
-    for css in ('css_extra_add.css', 'css_final.css'):
+    for css in ('css_extra_add.css', 'css_final.css', 'css_evo.css'):
         p = os.path.join(SRC, css)
         if os.path.exists(p):
             i = pre.rfind('\n</style>'); pre = pre[:i] + '\n' + read(p) + pre[i:]
