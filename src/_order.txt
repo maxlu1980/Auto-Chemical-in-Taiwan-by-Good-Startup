@@ -52,6 +52,9 @@ tw_kit.js
 tw_atmo.js
 bvh.js
 luna.js
+vendor_gltf.js
+data_motion.js
+jobsite_people.js
 dogs.js
 max.js
 max2.js
