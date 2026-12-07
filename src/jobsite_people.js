@@ -14,9 +14,15 @@
    The models are script files beside the page (chars/worker_m.js, worker_f.js: the binary glTF of tools/chars/ in base64, written by build.py
    — a script is served by every host of the page, the published artifact included, and loads from a page opened as a file), added when the
    first such figure is made. Until they arrive — and for good where they cannot (a network that fails, the lowest quality tier, a file over
-   budget or not a glTF) — the figure keeps its drawn body, so nothing depends on the download. */
+   budget or not a glTF) — the figure keeps its drawn body, so nothing depends on the download.
+   (v97) The same bodies and motion carry two more people, drawn in the stylised manner of the owner's own references: Max (in each of his
+   four places) and the software company's account manager (on her bench and on the lawn). Their bodies and clothes come from the same
+   pipeline (chars/max_warm.js, max_cool.js: a dark tee with joggers, or an olive jacket over a black shirt; chars/ol_casual.js, ol_day.js:
+   a black top with jeans, or a black dress), the realistic head left out; their heads, hair, glasses and the rest are sculpted in code
+   (people_style.js). They also sit (on a bench, on the grass), wave, hold an umbrella and turn their heads. */
 var JOBP = (function () {
-  var FILES = { m: 'chars/worker_m.js', f: 'chars/worker_f.js' }, WALK = { m: 'walkA', f: 'walkB' };
+  var FILES = { m: 'chars/worker_m.js', f: 'chars/worker_f.js', max_warm: 'chars/max_warm.js', max_cool: 'chars/max_cool.js', ol_casual: 'chars/ol_casual.js', ol_day: 'chars/ol_day.js' }, WALK = { m: 'walkA', f: 'walkB' };
+  var SEXOF = { m: 'm', f: 'f', max_warm: 'm', max_cool: 'm', ol_casual: 'f', ol_day: 'f' }, STYLOF = { max_warm: 'max', max_cool: 'max', ol_casual: 'ol', ol_day: 'ol' };
   var BUDGET = { tris: 40000, bones: 70, bytes: 3 * 1024 * 1024 };
   var NEED = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head'];
   ['l', 'r'].forEach(function (s) { ['clavicle_', 'upperarm_', 'lowerarm_', 'hand_', 'middle_01_', 'index_01_', 'pinky_01_', 'thigh_', 'calf_', 'foot_'].forEach(function (b) { NEED.push(b + s); }); });
@@ -77,8 +83,8 @@ var JOBP = (function () {
 
   /* ---------- the files ---------- */
   function canLoad() { return !window.JOBP_OFF && !!THREE.GLTFLoader && !!THREE.SkeletonUtils && (!!window.JOBP_FORCE || !(window.LUNA && LUNA.quality && LUNA.quality() < 1)); } // the lowest quality tier keeps the drawn figures (JOBP_FORCE: the tests, which run at that tier)
-  function load(sex, cb) {
-    var S = ST[sex] || (ST[sex] = { st: 'idle', cbs: [] }); if (S.st === 'ok' || S.st === 'fail') return cb(S);
+  function load(key, cb) { var sex = key;
+    var S = ST[key] || (ST[key] = { st: 'idle', cbs: [] }); if (S.st === 'ok' || S.st === 'fail') return cb(S);
     S.cbs.push(cb); if (S.st === 'loading') return; S.st = 'loading'; log('load ' + sex);
     function done(err, gltf) { if (err) { S.st = 'fail'; S.why = String(err && err.message || err); log('fail ' + sex + ' ' + S.why); } else { try { S.prep = prepModel(gltf, sex); S.st = 'ok'; log('ok ' + sex); } catch (e) { S.st = 'fail'; S.why = String(e && e.message || e); log('refused ' + sex + ' ' + S.why); } }
       var L = S.cbs; S.cbs = []; L.forEach(function (f) { try { f(S); } catch (e) { if (window.ISLE_TEST) throw e; } }); }
@@ -137,7 +143,7 @@ var JOBP = (function () {
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); if (UV.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); if (CO.length) g.setAttribute('color', new THREE.Float32BufferAttribute(CO, 4));
     g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4)); g.setIndex(I); g.computeBoundingSphere(); return g;
   }
-  function prepModel(gltf, sex) {
+  function prepModel(gltf, key) { var sex = SEXOF[key] || key;
     var scene = gltf.scene, B = {}, tris = 0, bones = 0, meshes = {}; scene.updateMatrixWorld(true); scene.traverse(function (o) { if (o.isSkinnedMesh) o.skeleton.update(); });
     scene.traverse(function (o) { if (o.isBone) { B[o.name] = o; bones++; } if (o.isSkinnedMesh) { meshes[o.name] = o; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
     NEED.forEach(function (n) { if (!B[n]) throw new Error('model has no bone "' + n + '"'); });
@@ -153,8 +159,45 @@ var JOBP = (function () {
       out.sleeves = shell(Bd, function (v) { return weightOf(gb, v, AR) >= 0.35 && weightOf(gb, v, HA) < 0.7; }, 0.004, null, function (v) { return Math.min(soft(weightOf(gb, v, AR) - 0.5, 0.1), soft(0.3 - weightOf(gb, v, HA), 0.12)); }); }
     /* the hard hat, fitted to the skull: the head's vertices in the head bone's frame */
     var HD = boneIdx(Bd, ['head']), hinv = new THREE.Matrix4().copy(B.head.matrixWorld).invert(), bb = new THREE.Box3(), pp = V(); for (var i = 0; i < Bd.geometry.attributes.position.count; i++) { if (weightOf(Bd.geometry, i, HD) < 0.6) continue; restAt(Bd, i, pp).applyMatrix4(hinv); bb.expandByPoint(pp); }
-    out.head = bb.isEmpty() ? null : { cx: (bb.min.x + bb.max.x) / 2, cz: (bb.min.z + bb.max.z) / 2, rx: (bb.max.x - bb.min.x) / 2, rz: (bb.max.z - bb.min.z) / 2, top: bb.max.y };
+    out.head = bb.isEmpty() ? null : { cx: (bb.min.x + bb.max.x) / 2, cz: (bb.min.z + bb.max.z) / 2, rx: (bb.max.x - bb.min.x) / 2, rz: (bb.max.z - bb.min.z) / 2, top: bb.max.y, bottom: bb.min.y };
+    if (STYLOF[key]) prepStyl(out, key, B, meshes, pelvisY);
     return out;
+  }
+  /* (v97) the stylised people: the realistic head taken out of the body (its sculpted head takes its place on the head bone), and what their
+     clothes need from the body: the wrist for the watch, the neck for the hood and the apron's strap, the cardigan's shells, the apron */
+  function prepStyl(out, key, B, meshes, pelvisY) {
+    var Bd = meshes.body, g = Bd.geometry, HD = boneIdx(Bd, ['head']), ix = g.index, keep = [], i, k;
+    for (i = 0; i < ix.count; i += 3) { var a = ix.getX(i), b = ix.getX(i + 1), c = ix.getX(i + 2); if (Math.min(weightOf(g, a, HD), weightOf(g, b, HD), weightOf(g, c, HD)) > 0.45) continue; keep.push(a, b, c); }
+    g.setIndex(keep); out.headHidden = (ix.count - keep.length) / 3;
+    var wp = V(), inv = function (bn) { return new THREE.Matrix4().copy(B[bn].matrixWorld).invert(); };
+    /* the wrists: the radius of the arm just above the hand, in the forearm's frame */
+    out.wrist = {}; ['l', 'r'].forEach(function (sd) { var HA = boneIdx(Bd, ['hand_' + sd]), mi = inv('lowerarm_' + sd), L = B['hand_' + sd].position.length(), ax = B['hand_' + sd].position.clone().normalize(), rr = [], p = V();
+      for (var v = 0; v < g.attributes.position.count; v++) { var w = weightOf(g, v, HA); if (w < 0.05 || w > 0.45) continue; restAt(Bd, v, p).applyMatrix4(mi); var along = p.dot(ax); if (along < L * 0.86 || along > L * 1.02) continue; rr.push(p.clone().addScaledVector(ax, -along).length()); }
+      rr.sort(function (x, y) { return x - y; }); out.wrist[sd] = { r: rr.length ? rr[Math.floor(rr.length * 0.75)] : 0.03, len: L, axis: ax }; });
+    /* the neck: its base and radius in the upper chest's frame */
+    var NK = boneIdx(Bd, ['neck_']), m3 = inv('spine_03'), nb = B.neck_01.position.clone(), nr = [], q = V();
+    for (i = 0; i < g.attributes.position.count; i++) { if (weightOf(g, i, NK) < 0.5) continue; restAt(Bd, i, q).applyMatrix4(m3); nr.push(Math.hypot(q.x - nb.x, q.z - nb.z)); }
+    nr.sort(function (x, y) { return x - y; }); out.neck = { base: nb, r: nr.length ? nr[Math.floor(nr.length * 0.6)] : 0.06 };
+    var O = meshes.outfit; if (!O) return; var go = O.geometry, cx = B.spine_02.getWorldPosition(V()).x, cz = B.spine_02.getWorldPosition(V()).z, ARM = boneIdx(O, ['upperarm_', 'lowerarm_', 'hand_']), LEG = boneIdx(O, ['thigh_', 'calf_', 'foot_']), NECK = boneIdx(O, ['neck_', 'head']);
+    var sh = B.upperarm_l.getWorldPosition(V()).y, kn = B.calf_l.getWorldPosition(V()).y;
+    if (STYLOF[key] === 'ol') { /* the cardigan: over the top from the hips up (sleeves included), and over the bare arms down to the wrists; u round the body, v up */
+      var y0 = pelvisY + 0.02, u = function (p) { return [Math.abs(Math.atan2(p.x - cx, p.z - cz)) / Math.PI, (p.y - y0) * 2.2]; };
+      out.cardigan = shell(O, function (v) { return weightOf(go, v, LEG) <= 0.6 && weightOf(go, v, NECK) < 0.5 && restAt(O, v, wp).y >= y0 - 0.04; }, 0.011, u, function (v) { var p = restAt(O, v, wp); return Math.min(soft(p.y - y0, 0.02), soft(0.42 - weightOf(go, v, NECK), 0.15), soft(Math.abs(Math.atan2(p.x - cx, p.z - cz)) / Math.PI - 0.06, 0.03) + (weightOf(go, v, ARM) > 0.5 ? 1 : 0)); });
+      var gb = Bd.geometry, AR = boneIdx(Bd, ['upperarm_', 'lowerarm_']), HA2 = boneIdx(Bd, ['hand_', 'thumb_', 'index_', 'middle_', 'ring_', 'pinky_']);
+      out.cardArms = shell(Bd, function (v) { return weightOf(gb, v, AR) >= 0.3 && weightOf(gb, v, HA2) < 0.75; }, 0.01, function (p) { return [p.x * 3, p.y * 3]; }, function (v) { return Math.min(soft(weightOf(gb, v, AR) - 0.45, 0.1), soft(0.28 - weightOf(gb, v, HA2), 0.1)); });
+      out.cardRange = [y0, sh];
+      /* the buttons down her left front edge, and the bag's strap from her left shoulder across to her right hip: points on the front of the clothes */
+      var front = function (x, y, off) { var best = null, bz = -1e9, p = V(); for (var v = 0; v < go.attributes.position.count; v += 1) { restAt(O, v, p); if (Math.abs(p.x - x) < 0.012 && Math.abs(p.y - y) < 0.012 && p.z > bz && weightOf(go, v, ARM) < 0.3) { bz = p.z; best = p.clone(); } } return best ? best.add(V().set(0, 0, off)) : null; };
+      var m2 = inv('spine_02'), m1 = inv('spine_01'); out.btn = [];
+      for (k = 0; k < 4; k++) { var yb2 = y0 + 0.05 + k * (sh - 0.16 - y0 - 0.05) / 3, fp = front(cx + 0.072, yb2, 0.013); if (fp) out.btn.push({ bone: k < 2 ? 'spine_01' : 'spine_02', p: fp.applyMatrix4(k < 2 ? m1 : m2) }); }
+      var ls = B.upperarm_l.getWorldPosition(V()), rh = B.thigh_r.getWorldPosition(V()), m3b = inv('spine_03'); out.strap = [];
+      for (k = 0; k <= 8; k++) { var tt = k / 8, x2 = ls.x - 0.06 + (rh.x - 0.03 - (ls.x - 0.06)) * tt, y2 = ls.y + 0.02 + (rh.y + 0.1 - ls.y - 0.02) * tt, f2 = front(x2, y2, 0.018); if (f2) out.strap.push(f2.applyMatrix4(m3b)); }
+      var mp = inv('pelvis'); out.bagAt = V(rh.x - 0.085, rh.y + 0.06, cz + 0.03).applyMatrix4(mp); }
+    else { /* the bar's apron: the front of the clothes from the chest down to the knees */
+      var ya = kn + 0.06, yb = sh - 0.09;
+      out.apron = shell(O, function (v) { var p = restAt(O, v, wp); return p.y >= ya - 0.03 && p.y <= yb + 0.03 && p.z > cz - 0.03 && weightOf(go, v, ARM) < 0.5; }, 0.012, function (p) { return [Math.atan2(p.x - cx, p.z - cz) / Math.PI, (p.y - ya) / (yb - ya)]; },
+        function (v) { var p = restAt(O, v, wp), a = Math.abs(Math.atan2(p.x - cx, p.z - cz)) / Math.PI, top = p.y > yb - 0.12; return Math.min(soft(p.y - ya, 0.015), soft(yb - p.y, 0.015), soft((top ? 0.17 : 0.36) - a, 0.03), soft(0.3 - weightOf(go, v, ARM), 0.1)); });
+      out.apronRange = [ya, yb]; }
   }
   /* an original hard hat: a smooth shell over the suspension, a raised crown rib, a narrow rim and a short peak at the front */
   function hardHat(H, hex) {
@@ -169,9 +212,10 @@ var JOBP = (function () {
   }
 
   /* ---------- one person: a copy of the model with its own skeleton, dressed for the site, and its driver ---------- */
-  function makeBody(prep, sex, opt) {
-    var scene = THREE.SkeletonUtils.clone(prep.gltf.scene), B = {}, meshes = [], M = {}, shadows = LUNA.quality() >= 2 || !!window.JOBP_FORCE;
+  function makeBody(prep, key, opt) {
+    var sex = SEXOF[key] || key, scene = THREE.SkeletonUtils.clone(prep.gltf.scene), B = {}, meshes = [], M = {}, shadows = LUNA.quality() >= 2 || !!window.JOBP_FORCE;
     scene.traverse(function (o) { if (o.isBone) B[o.name] = o; if (o.isSkinnedMesh) { meshes.push(o); M[o.name] = o; } });
+    if (STYLOF[key]) return makeStyl(prep, key, opt, scene, B, meshes, M, shadows);
     var suit = (opt.pal && (opt.pal.suit || opt.pal.pants)) || 0x2b3550;
     meshes.forEach(function (m) { m.material = m.material.clone(); tuneMaterial(m.material); m.receiveShadow = true; m.castShadow = shadows && !NO_SHADOW[m.name]; m.frustumCulled = false; });
     if (M.outfit) { var om = M.outfit.material; om.map = null; om.color.setHex(suit); om.roughness = 0.86; om.metalness = 0; om.needsUpdate = true; } // the work suit: the casual clothes in the suit's colour (their folds and seams kept in the normal and occlusion maps)
@@ -183,6 +227,27 @@ var JOBP = (function () {
     scene.updateMatrixWorld(true);
     var drv = driver(scene, B, prep, sex);
     return { scene: scene, bones: B, meshes: meshes, hat: hat, drv: drv, sex: sex };
+  }
+  /* (v97) Max and the account manager: the body as built, the skin one smooth colour (the sculpted head's), the head and what they wear from
+     people_style.js on their bones */
+  function makeStyl(prep, key, opt, scene, B, meshes, M, shadows) {
+    var who = STYLOF[key], sex = SEXOF[key], P = window.PSTY;
+    meshes.forEach(function (m) { m.material = m.material.clone(); tuneMaterial(m.material); m.receiveShadow = true; m.castShadow = shadows; m.frustumCulled = false; });
+    if (M.body) { var bm = M.body.material; bm.map = null; bm.color.set(P.skin(who)); bm.roughness = 0.6; bm.needsUpdate = true; }
+    function dress(src, geo, mat, name) { if (!src || !geo) return null; var sm = new THREE.SkinnedMesh(geo, mat); sm.name = name; sm.position.copy(src.position); sm.quaternion.copy(src.quaternion); sm.scale.copy(src.scale); src.parent.add(sm); sm.bindMode = src.bindMode; sm.bind(src.skeleton, src.bindMatrix); sm.castShadow = shadows; sm.receiveShadow = true; sm.frustumCulled = false; meshes.push(sm); return sm; }
+    scene.updateMatrixWorld(true);
+    var look = key.split('_')[1], H = P.head(who, { glasses: who === 'max' ? (look === 'cool' ? 'rect' : 'round') : null }), h = prep.head;
+    H.group.position.set(h.cx, (h.top + h.bottom) / 2 + P.FIT[who].dy, h.cz + P.FIT[who].dz); H.group.scale.setScalar(P.FIT[who].s); B.head.add(H.group);
+    /* the top of the neck, where the realistic head was taken out: closed by a plug of skin under the sculpted jaw */ if (M.body) { var nr = (prep.neck && prep.neck.r) || 0.055, plug = new THREE.Mesh(new THREE.CylinderGeometry(nr * 0.9, nr * 0.94, 0.13, 24, 1, false), M.body.material); plug.position.set(h.cx, h.bottom + 0.035, h.cz - 0.012); plug.name = 'neckPlug'; B.head.add(plug); }
+    if (who === 'max') { P.watch(B.lowerarm_l, prep.wrist.l, false); if (look === 'cool') P.hood(B.spine_03, prep.neck);
+      if (opt.apron && prep.apron) { var am = new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: 0.82, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }); dress(M.outfit, prep.apron, am, 'apron'); P.apronStrap(B.spine_03, prep.neck); } }
+    else { P.watch(B.lowerarm_l, prep.wrist.l, true); var kt = P.knit(); var cm = new THREE.MeshStandardMaterial({ map: kt, color: 0xc89a66, roughness: 0.9, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
+      dress(M.outfit, prep.cardigan, cm, 'cardigan'); dress(M.body, prep.cardArms, cm, 'cardigan_arms'); P.cardiButtons(B.spine_02, B.spine_01, prep);
+      if (look === 'day') { P.bag(B.pelvis, B.spine_03, prep); H.cup = P.cup(B.hand_r); } }
+    scene.traverse(function (o) { if (o.isMesh && !o.isSkinnedMesh) { o.castShadow = shadows; o.receiveShadow = true; } });
+    scene.updateMatrixWorld(true);
+    var drv = driver(scene, B, prep, sex); drv.styl = H;
+    return { scene: scene, bones: B, meshes: meshes, hat: null, drv: drv, sex: sex, who: who, key: key, head: H };
   }
 
   /* the motion: the standing and walking pose parameters of the character project, and the bone driver that turns them into the skeleton's pose */
@@ -276,7 +341,39 @@ var JOBP = (function () {
       for (var k in P) P[k] = S.first ? TP[k] : damp(P[k], TP[k], 16, dt);
     }
     /* root: the group whose space is the model's (metres, +z forward); gin: { speed, ground(x, z) } */
-    function update(dt, root, speed, ground) {
+    /* (v97) poses beyond standing and walking: seated on a bench (and sipping), seated on the grass, waving, holding something up (an
+       umbrella), the head turned; the arms and legs reach their targets by the same two-bone solution as the feet */
+    var PZ = { look: 0, wave: 0, hold: 0, sit: 0, t: 0, blink: 2 + Math.random() * 3, bk: 0 }, tA = V(), tB = V(), poleA = V();
+    function armTo(D, target, pole, Qc, curl) { var L = D.arm; L.root.copy(D.shoulder); D.miss = reach(L, L.root, target, pole); orient(L, Qc, L.ikA, L.ikB, L.ikN, 0); D.hand.quaternion.identity(); D.QH.copy(L.QB); D.key = -1; setHand(D, curl); }
+    function headPose(dt, look, lift) { PZ.look = damp(PZ.look, clamp(look || 0, -0.9, 0.9), 6, dt); _q.setFromEuler(_e.set(lift * 0.4, PZ.look * 0.4, 0, 'YXZ')); B.neck_01.quaternion.premultiply(_q); _q.setFromEuler(_e.set(lift * 0.6, PZ.look * 0.6, 0, 'YXZ')); B.head.quaternion.multiply(_q); }
+    function seated(dt, root, pz) {
+      var lawn = pz.mode === 'lawn', t = (PZ.t += dt), first = S.first; S.first = false; st.t += dt;
+      var breath = Math.sin(t * 1.6) * 0.008;
+      Qp.setFromEuler(_e.set(lawn ? -0.12 : -0.04, lawn ? 0.06 : 0, 0, 'YXZ')); B.pelvis.quaternion.copy(Qp);
+      B.spine_01.quaternion.setFromEuler(_e.set((lawn ? 0.02 : 0.05) + breath, 0, 0, 'YXZ')); B.spine_02.quaternion.setFromEuler(_e.set((lawn ? 0.04 : 0.06) + breath, 0, 0, 'YXZ')); B.spine_03.quaternion.setFromEuler(_e.set(lawn ? 0.05 : 0.04, 0, 0, 'YXZ'));
+      B.neck_01.quaternion.setFromEuler(_e.set(lawn ? 0.06 : 0.0, 0, 0, 'YXZ')); B.head.quaternion.setFromEuler(_e.set(lawn ? 0.02 : 0.03, 0, 0, 'YXZ'));
+      Q1.copy(Qp).multiply(B.spine_01.quaternion); Q2.copy(Q1).multiply(B.spine_02.quaternion); Qc.copy(Q2).multiply(B.spine_03.quaternion);
+      chest.copy(T.spine_01).applyQuaternion(Qp).add(_v.copy(T.spine_02).applyQuaternion(Q1)).add(_v.copy(T.spine_03).applyQuaternion(Q2));
+      Pp.set(0, pz.seatH != null ? pz.seatH : (lawn ? 0.12 : 0.53), lawn ? -0.02 : 0); B.pelvis.position.copy(Pp).sub(rootOff);
+      SIDES.forEach(function (D) { var L = D.leg; L.root.copy(D.hip).applyQuaternion(Qp);
+        if (lawn) { tgt.set(D.sg * (0.15 + (D.sg > 0 ? 0.02 : -0.01)), ankleH + 0.005, 0.5 + (D.sg > 0 ? 0.0 : -0.06)); poleA.set(D.sg * 0.25, 1, 0.35).normalize(); }
+        else { tgt.set(D.sg * 0.11, ankleH, 0.44 + (D.sg > 0 ? 0.0 : 0.03)); poleA.set(0, 0.15, 1).normalize(); }
+        tgt.sub(Pp); D.miss = reach(L, L.root, tgt, poleA); orient(L, Qp, L.ikA, L.ikB, L.ikN, 0); D.foot.quaternion.copy(L.QB).invert(); if (D.ball) D.ball.quaternion.identity();
+        L.end.copy(L.root).addScaledVector(L.ikA, L.lenA).addScaledVector(L.ikB, L.lenB); D.knee = (D.knee || V()).copy(L.root).addScaledVector(L.ikA, L.lenA); });
+      SIDES.forEach(function (D) { D.shoulder.copy(D.clav).applyQuaternion(Qc).add(chest); });
+      var Ls = SIDES[0], Rs = SIDES[1], wave = pz.wave ? 1 : 0; PZ.wave = damp(PZ.wave, wave, 8, dt);
+      if (lawn) { tA.copy(Ls.knee).add(_v.set(-0.01, 0.06, 0.03)); armTo(Ls, tA, poleA.set(1, -0.4, -0.6).normalize(), Qc, 0.35);
+        if (PZ.wave > 0.05) { tB.copy(Rs.shoulder).add(_v.set(-0.13 + Math.sin(t * 9) * 0.045, 0.24, 0.1)); tB.lerp(_v.set(-0.26, 0.04 - Pp.y, -0.2), 1 - PZ.wave); armTo(Rs, tB, poleA.set(-1, -0.6, -0.2).normalize(), Qc, 0.05); }
+        else { tB.set(-0.27, 0.035, -0.2).sub(Pp); armTo(Rs, tB, poleA.set(-0.6, 0.2, -1).normalize(), Qc, 0.15); } }
+      else { tA.copy(Ls.knee).lerp(_v.copy(Ls.leg.root), 0.45).add(_v.set(-0.03, 0.075, 0.02)); armTo(Ls, tA, poleA.set(1, -0.5, -0.4).normalize(), Qc, 0.4);
+        var sip = pz.mode === 'sip' ? (function () { var c = t % 8; return c < 0.5 ? smoothstep(0, 0.5, c) : c < 1.6 ? 1 : c < 2.1 ? 1 - smoothstep(1.6, 2.1, c) : 0; })() : 0; PZ.sit = sip;
+        tB.copy(Rs.knee).lerp(_v.copy(Rs.leg.root), 0.55).add(_v.set(0.05, 0.13, 0.03)); if (sip > 0) { _w.copy(chest).add(_v.copy(T.neck_01).applyQuaternion(Qc)).add(_v.set(-0.01, 0.07, 0.09)); tB.lerp(_w, sip); }
+        if (PZ.wave > 0.05) { _w.copy(Rs.shoulder).add(_v.set(-0.12 + Math.sin(t * 9) * 0.045, 0.24, 0.1)); tB.lerp(_w, PZ.wave); }
+        armTo(Rs, tB, poleA.set(-1, -0.7, -0.1).normalize(), Qc, 0.62); }
+      headPose(dt, pz.look, lawn ? -0.06 : 0.02 - 0.18 * PZ.sit);
+    }
+    function update(dt, root, speed, ground, pz) {
+      pz = pz || {}; if (pz.mode === 'sit' || pz.mode === 'sip' || pz.mode === 'lawn') { seated(dt, root, pz); return; }
       params(dt, speed); var m = gaitStep(dt, speed), first = S.first; S.first = false;
       var leanS = P.torsoX, sway = 0.07 * st.amp * Math.sin(st.phase);
       Qp.setFromEuler(_e.set(0, sway, 0, 'YXZ')); B.pelvis.quaternion.copy(Qp);
@@ -309,34 +406,51 @@ var JOBP = (function () {
         D.twist = first ? twist : damp(D.twist, twist, 14, dt);
         if (Math.abs(D.twist) > 1e-3) { L.b.quaternion.multiply(_q.setFromAxisAngle(L.dB, D.twist * 0.5)); L.QB.copy(L.QA).multiply(L.b.quaternion); D.hand.quaternion.setFromAxisAngle(L.dB, D.twist * 0.5); } else D.hand.quaternion.identity();
         D.QH.copy(L.QB).multiply(D.hand.quaternion); setHand(D, 0.22 + 0.55 * G.wr * G.m); });
+      /* (v97) the overlays: a wave of the right hand, a raised right hand holding something up, the head turned */
+      PZ.t += dt; PZ.wave = damp(PZ.wave, pz.mode === 'wave' ? 1 : 0, 9, dt); PZ.hold = damp(PZ.hold, pz.hold ? 1 : 0, 6, dt); var Rs = SIDES[1];
+      if (PZ.hold > 0.02 || PZ.wave > 0.02) { tB.copy(Rs.shoulder).add(_v.set(-0.02, -0.33, 0.06)).lerp(_w.copy(Rs.shoulder).add(_v.set(0.02, -0.12, 0.3)), PZ.hold);
+        if (PZ.wave > 0.02) tB.lerp(_w.copy(Rs.shoulder).add(_v.set(-0.14 + Math.sin(PZ.t * 9) * 0.05, 0.25, 0.08)), PZ.wave);
+        armTo(Rs, tB, poleA.set(-1, -0.8, PZ.hold > 0.5 ? -0.3 : 0.1).normalize(), Qc, PZ.hold > 0.5 ? 0.92 : 0.1); }
+      if (pz.look || PZ.look) headPose(dt, pz.look || 0, 0);
     }
     function info() { return { m: +G.m.toFixed(3), phase: +G.phase.toFixed(3), contact: SIDES.map(function (D) { return +D.cw.toFixed(2); }), lock: SIDES.map(function (D) { return [LOCK[D.s].hOn, LOCK[D.s].bOn]; }), miss: SIDES.map(function (D) { return +D.miss.toFixed(4); }), twist: SIDES.map(function (D) { return +D.twist.toFixed(3); }) }; }
-    return { update: update, info: info, height: height, standH: standH };
+    function handAt(sd, out) { var D = SIDES[sd === 'l' ? 0 : 1]; return D.hand.getWorldPosition(out || V()); }
+    return { update: update, info: info, height: height, standH: standH, hand: handAt, pz: PZ };
   }
 
   /* ---------- the figures: a drawn worker becomes a realistic one once the model is in ---------- */
   function realize(A, opt) {
-    var sex = opt.real === 'f' ? 'f' : 'm', R = A.real = { sex: sex, on: false, why: '' };
+    var key = opt.key || (opt.real === 'f' ? 'f' : 'm'), R = A.real = { sex: key, key: key, on: false, why: '' };
     if (!canLoad()) { R.why = 'off'; return; }
-    R.opt = opt; load(sex, function (S) { if (S.st !== 'ok') { R.why = S.why || 'failed'; return; } if (shown(A.root)) dressUp(A); else R.pending = true; });
+    R.opt = opt; load(key, function (S) { if (R.key !== key) return; if (S.st !== 'ok') { R.why = S.why || 'failed'; return; } if (shown(A.root)) dressUp(A); else R.pending = true; });
   }
+  /* (v97) another file for the same figure (Max's clothes follow the weather): the figure keeps what it wears until the other is in */
+  function relook(A, key) { var R = A.real; if (!R || R.key === key) return; var old = R.hold; R.key = key; R.sex = key; R.pending = false;
+    if (!canLoad()) return; load(key, function (S) { if (R.key !== key || S.st !== 'ok') return; if (old && old.parent) old.parent.remove(old); R.on = false; R.hold = null; if (shown(A.root)) dressUp(A); else { R.pending = true; A.body.visible = true; } }); }
   /* a figure is dressed when the model is in and the figure is in the drawn scene; one put away or hidden meanwhile (a city's old practice
      sites, replaced by its training centre) waits for its first update instead, and is never built if it has none */
   function shown(o) { for (; o; o = o.parent) { if (!o.visible) return false; if (o.isScene) return true; } return false; }
-  function dressUp(A) { var R = A.real, S = ST[R.sex]; R.pending = false; var body;
+  function dressUp(A) { var R = A.real, S = ST[R.key]; R.pending = false; var body;
     try { body = makeBody(S.prep, R.sex, R.opt); } catch (e) { R.why = String(e && e.message || e); if (window.ISLE_TEST) throw e; return; }
     var hold = new THREE.Group(); hold.name = 'realBody'; hold.add(body.scene); A.root.add(hold); R.hold = hold; R.body = body; R.on = true; A.body.visible = false;
     hold.scale.setScalar(1 / (A.root.scale.x || 1)); hold.updateMatrixWorld(true); for (var i = 0; i < 3; i++) body.drv.update(1 / 30, hold, 0, null); // the standing pose at once: some figures are only moved when the player is near
   }
-  function step(A, dt) { var R = A.real; R.hold.scale.setScalar(1 / (A.root.scale.x || 1)); var sp = (A.mode === 'walk' || A.mode === 'run') ? (A.speed || 0) : 0; R.body.drv.update(Math.min(0.1, dt || 0), R.hold, sp, null); }
+  var PZI = {};
+  function step(A, dt, o) { var R = A.real; R.hold.scale.setScalar(1 / (A.root.scale.x || 1)); var sp = (A.mode === 'walk' || A.mode === 'run') ? (A.speed || 0) : 0; dt = Math.min(0.1, dt || 0);
+    PZI.mode = A.mode; PZI.hold = !!A.holdR; PZI.look = o && o.look || 0; PZI.wave = !!(o && o.lawn && o.lawn.wave) || A.mode === 'wave'; PZI.seatH = A.seatH3 != null ? A.seatH3 : null;
+    R.body.drv.update(dt, R.hold, sp, null, PZI);
+    var H = R.body.head; if (H && window.PSTY) PSTY.tick(H, dt, PZI); }
   var _build = LUNA.build, _update = LUNA.update;
   LUNA.build = function (kind, opt) { var A = _build.apply(this, arguments); if (kind === 'worker' && opt && opt.real) { try { realize(A, opt); } catch (e) { if (window.ISLE_TEST) throw e; } } return A; };
-  LUNA.update = function (A, dt, o) { if (A && A.real && A.real.pending && shown(A.root)) { try { dressUp(A); } catch (e) { if (window.ISLE_TEST) throw e; } } if (A && A.real && A.real.on) { try { step(A, dt); return; } catch (e) { if (window.ISLE_TEST) throw e; A.real.on = false; A.body.visible = true; if (A.real.hold) A.real.hold.visible = false; } } return _update.apply(this, arguments); };
+  LUNA.update = function (A, dt, o) { if (A && A.real && A.real.pending && shown(A.root)) { try { dressUp(A); } catch (e) { if (window.ISLE_TEST) throw e; } } if (A && A.real && A.real.on) { try { step(A, dt, o); return; } catch (e) { if (window.ISLE_TEST) throw e; A.real.on = false; A.body.visible = true; if (A.real.hold) A.real.hold.visible = false; } } return _update.apply(this, arguments); };
 
   /* measurements for the checks: each realistic figure's joints, its lowest vertex and how the clothes sit */
   function probe(A) { var R = A && A.real; if (!R || !R.on) return R ? { on: false, why: R.why } : null; var b = R.body, B = b.bones; A.root.updateWorldMatrix(true, true); var wp = function (n) { return B[n].getWorldPosition(V()).toArray().map(function (x) { return +x.toFixed(4); }); };
-    var o = { on: true, sex: b.sex, root: A.root.getWorldPosition(V()).toArray().map(function (x) { return +x.toFixed(4); }), head: wp('head'), pelvis: wp('pelvis'), hand_l: wp('hand_l'), hand_r: wp('hand_r'), foot_l: wp('foot_l'), foot_r: wp('foot_r'), meshes: b.meshes.map(function (m) { return m.name + (m.visible ? '' : '(hidden)'); }), hat: !!b.hat, drawn: A.body.visible, gait: b.drv.info() };
+    var o = { on: true, sex: b.sex, key: R.key, who: b.who || null, root: A.root.getWorldPosition(V()).toArray().map(function (x) { return +x.toFixed(4); }), head: wp('head'), pelvis: wp('pelvis'), hand_l: wp('hand_l'), hand_r: wp('hand_r'), foot_l: wp('foot_l'), foot_r: wp('foot_r'), meshes: b.meshes.map(function (m) { return m.name + (m.visible ? '' : '(hidden)'); }), hat: !!b.hat, drawn: A.body.visible, gait: b.drv.info() };
     var minY = 1e9, maxY = -1e9, finite = true, p = V(); b.meshes.forEach(function (m) { if (!m.visible) return; m.skeleton.update(); var n = m.geometry.attributes.position.count; for (var i = 0; i < n; i += 3) { restAt(m, i, p); if (!isFinite(p.x + p.y + p.z)) finite = false; minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); } });
-    o.minY = +minY.toFixed(4); o.maxY = +maxY.toFixed(4); o.finite = finite; if (b.hat) o.hatY = +b.hat.getWorldPosition(V()).y.toFixed(4); return o; }
-  return { files: FILES, state: function () { var o = {}; for (var k in ST) { var P = ST[k].prep; o[k] = { st: ST[k].st, why: ST[k].why || '' }; if (P) { o[k].tris = P.tris; o[k].vest = P.vest ? P.vest.index.count / 3 : 0; o[k].sleeves = P.sleeves ? P.sleeves.index.count / 3 : 0; o[k].head = P.head; o[k].vestRange = P.vestRange; } } return o; }, log: function () { return LOG; }, probe: probe, canLoad: canLoad };
+    o.minY = +minY.toFixed(4); o.maxY = +maxY.toFixed(4); o.finite = finite; if (b.hat) o.hatY = +b.hat.getWorldPosition(V()).y.toFixed(4);
+    if (b.head) { var hb = new THREE.Box3().setFromObject(b.head.group); o.headTop = +hb.max.y.toFixed(4); o.headLow = +hb.min.y.toFixed(4); o.glasses = !!b.head.glasses; o.parts = []; b.scene.traverse(function (q) { if (q.name && /^(watch|cup|cardigan|cardigan_arms|apron)$/.test(q.name)) o.parts.push(q.name); }); o.mode = A.mode; o.wave = +b.drv.pz.wave.toFixed(2); }
+    return o; }
+  function handOf(A, sd) { var R = A && A.real; return R && R.on ? R.body.drv.hand(sd) : null; }
+  return { realize: realize, relook: relook, hand: handOf, files: FILES, state: function () { var o = {}; for (var k in ST) { var P = ST[k].prep; o[k] = { st: ST[k].st, why: ST[k].why || '' }; if (P) { o[k].tris = P.tris; o[k].vest = P.vest ? P.vest.index.count / 3 : 0; o[k].sleeves = P.sleeves ? P.sleeves.index.count / 3 : 0; o[k].head = P.head; o[k].vestRange = P.vestRange; } } return o; }, log: function () { return LOG; }, probe: probe, canLoad: canLoad };
 })();

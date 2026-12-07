@@ -58,6 +58,7 @@ jobsite_people.js
 dogs.js
 max.js
 max2.js
+people_style.js
 tw_sky.js
 tk_wx.js
 tw_world.js

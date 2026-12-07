@@ -15,7 +15,7 @@ var RIGHTS = (function () {
       ['路口音響信號', '御徒町路口的「カッコー／カカッコー」依一段公開影片的錄音逐音量測參數（音高、長度、間隔、音量差），由本站以 Web Audio 即時合成；該錄音未被使用，也未收錄於本站，其著作權屬原權利人。'],
       ['天氣資料', '台灣各地：Open-Meteo（資料依 CC BY 4.0 授權，Weather data by Open-Meteo.com）。東京御徒町與臺北車站（僅限 claude.ai 版本）：AccuWeather，經觀看者自己的連接器讀取。'],
       ['地名、地標與品牌', '遊戲中的車站、地標與店鋪為本站原創的簡化造型，真實地名僅作為地點標示；所有品牌與商標屬各權利人，不代表合作或背書。'],
-      ['人物模型與動作', '訓練場的施工人員與主任講師：本站以業主自有的人物建置流程產生的原創寫實人物（35 歲的日本男性與女性）。人體基底、骨架與蒙皮權重取自 MPFB2，皮膚、頭髮、眉毛、睫毛、眼睛與衣物取自 MakeHuman 素材（皆為 CC0 1.0）；走路與跑步的動作取自 CMU Graphics Lab Motion Capture Database（mocap.cs.cmu.edu，The database was created with funding from NSF EIA-0196217）。模型載入使用 three.js r147 的 GLTFLoader 與 SkeletonUtils（MIT License）。'],
+      ['人物模型與動作', '訓練場的施工人員與主任講師：本站以業主自有的人物建置流程產生的原創寫實人物（35 歲的日本男性與女性）。人體基底、骨架與蒙皮權重取自 MPFB2，皮膚、頭髮、眉毛、睫毛、眼睛與衣物取自 MakeHuman 素材（皆為 CC0 1.0）；走路與跑步的動作取自 CMU Graphics Lab Motion Capture Database（mocap.cs.cmu.edu，The database was created with funding from NSF EIA-0196217）。模型載入使用 three.js r147 的 GLTFLoader 與 SkeletonUtils（MIT License）。Max 與軟體公司的業務：依業主提供的造型參考製作，身體、衣物（重新上色）與動作同上，頭部、髮型、眼鏡與配件為本站以程式雕塑的原創造型。'],
       ['產生的文件', '以本站文件產生器產出的文件由使用者以其名義發行；文件中引用的產品資料與商品名稱，權利仍屬 AUTO CHEMICAL INDUSTRY CO., LTD.。']
     ],
     en: [
@@ -28,7 +28,7 @@ var RIGHTS = (function () {
       ['Crossing signal sound', 'The “kakkō / kakakkō” at the Okachimachi crossing is synthesized live with Web Audio from parameters measured note by note on the audio of a published video (pitch, length, spacing, level difference); the recording itself is neither used nor included in this site, and its copyright remains with its owner.'],
       ['Weather data', 'Across Taiwan: Open-Meteo (data under CC BY 4.0 — Weather data by Open-Meteo.com). Tokyo Okachimachi and Taipei Main Station (claude.ai version only): AccuWeather, read through the viewer’s own connector.'],
       ['Places, landmarks and brands', 'The stations, landmarks and shops in the game are this site’s own simplified designs; real place names serve only as labels. All brands and trademarks belong to their owners; their appearance implies no partnership or endorsement.'],
-      ['People and their motion', 'The workers and the lead trainers of the training grounds: original realistic people (Japanese adults of 35, a man and a woman) built with the owner’s own character pipeline. Body, skeleton and skin weights from MPFB2; skin, hair, brows, lashes, eyes and clothes from the MakeHuman assets (all CC0 1.0); walking and running from the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu — the database was created with funding from NSF EIA-0196217). The models are loaded with three.js r147’s GLTFLoader and SkeletonUtils (MIT License).'],
+      ['People and their motion', 'The workers and the lead trainers of the training grounds: original realistic people (Japanese adults of 35, a man and a woman) built with the owner’s own character pipeline. Body, skeleton and skin weights from MPFB2; skin, hair, brows, lashes, eyes and clothes from the MakeHuman assets (all CC0 1.0); walking and running from the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu — the database was created with funding from NSF EIA-0196217). The models are loaded with three.js r147’s GLTFLoader and SkeletonUtils (MIT License). Max and the software company’s account manager: made after the owner’s own references, with the same bodies, clothes (recoloured) and motion; their heads, hair, glasses and accessories are original shapes sculpted in this site’s code.'],
       ['Generated documents', 'Documents produced with this site’s document generator are issued by the user in the user’s own name; the product data and product names quoted in them remain the rights of AUTO CHEMICAL INDUSTRY CO., LTD.']
     ],
     ja: [
@@ -41,7 +41,7 @@ var RIGHTS = (function () {
       ['交差点の音響信号', '御徒町の交差点の「カッコー／カカッコー」は、公開動画の音声を一音ずつ測定したパラメータ（音高、長さ、間隔、音量差）から Web Audio でリアルタイム合成しています。録音そのものは使用しておらず、本サイトにも収録していません。録音の著作権は権利者に帰属します。'],
       ['気象データ', '台湾各地：Open-Meteo（データは CC BY 4.0、Weather data by Open-Meteo.com）。東京・御徒町と台北駅（claude.ai 版のみ）：AccuWeather、閲覧者ご自身のコネクタ経由で取得。'],
       ['地名・ランドマーク・ブランド', 'ゲーム内の駅、ランドマーク、店舗は本サイト独自の簡略化したデザインで、実在の地名は場所の表示にのみ用いています。すべてのブランドと商標は各権利者に帰属し、提携や推奨を意味するものではありません。'],
-      ['人物モデルと動作', '訓練場の作業員と主任講師：オーナー自身の人物制作工程で作った、オリジナルの写実的な人物（35 歳の日本人男性と女性）。人体のベース、骨格、スキンウェイトは MPFB2、肌・髪・眉・まつ毛・目・衣服は MakeHuman の素材（いずれも CC0 1.0）、歩行と走行の動作は CMU Graphics Lab Motion Capture Database（mocap.cs.cmu.edu、The database was created with funding from NSF EIA-0196217）によります。モデルの読み込みには three.js r147 の GLTFLoader と SkeletonUtils（MIT License）を使用しています。'],
+      ['人物モデルと動作', '訓練場の作業員と主任講師：オーナー自身の人物制作工程で作った、オリジナルの写実的な人物（35 歳の日本人男性と女性）。人体のベース、骨格、スキンウェイトは MPFB2、肌・髪・眉・まつ毛・目・衣服は MakeHuman の素材（いずれも CC0 1.0）、歩行と走行の動作は CMU Graphics Lab Motion Capture Database（mocap.cs.cmu.edu、The database was created with funding from NSF EIA-0196217）によります。モデルの読み込みには three.js r147 の GLTFLoader と SkeletonUtils（MIT License）を使用しています。Max とソフトウェア会社の営業担当：オーナー提供の参考画像をもとに制作。体・衣服（色を変更）・動作は上記と同じで、頭部・髪型・眼鏡・小物は本サイトのプログラムで造形したオリジナルです。'],
       ['生成される文書', '本サイトの文書作成機能で作成した文書は、利用者が自らの名義で発行するものです。文書に引用された商品データと商品名の権利は、引き続きオート化学工業株式会社に帰属します。']
     ]
   };
