@@ -3,6 +3,9 @@
 # the model's height (1.71 / 1.58 m), the soles on the ground, nothing non-finite, the jobsite's clothes on (long sleeves, the vest, the hard
 # hat over the hidden hair); walking with the captured gait: the feet planted in turn, the legs reaching, the soles on the ground. Then (v96)
 # a page opened from a file brings them too; a model file that cannot be loaded, and the lowest quality tier, keep the drawn figures.
+# (v97) Max at the training centre (his body, the sculpted head with the glasses, the watch; the clothes after the weather; the wave), the
+# account manager on the lawn (seated on the grass, the cardigan, the wave) and by day on the bench (seated, the coffee raised), and the
+# rain (Max holding the umbrella over her, the shaft in his hand).
 # Over http first: start `python3 -m http.server 8766` in the repository.
 #   BASEURL=http://127.0.0.1:8766/ python3 tests/people_chk.py <out dir> [desk|mobile]      SHOTS=1 for pictures
 import asyncio, sys, json, time, os
@@ -65,7 +68,45 @@ async def main():
         need(W['m'] > 0.9 and W['finite'], 'walking: the captured gait carries the legs (weight %.2f), every vertex finite' % W['m'], {'m': W['m']})
         need(len(W['locks']) >= 4, 'walking: the feet are planted in turn (heel and ball locks change %d times)' % len(W['locks']), W['locks'][:6])
         need(W['miss'] < 0.03 and all(abs(x) < 0.03 for x in lows) and abs(W['after']) < 0.02, 'walking: the legs reach their feet (miss %.3f m) and the lower sole stays on the ground; standing again afterwards' % W['miss'], {'low': lows, 'after': W['after']})
-        need(not errs, 'no page errors', errs[:3])
+        # (v97) Max and the account manager: their bodies, the sculpted heads, what they wear, and their poses
+        async def real(A, key, n=45):
+            r = None
+            for _ in range(n):
+                r = json.loads(await pg.evaluate(EV, "JSON.stringify(%s && %s.real ? [%s.real.key, %s.real.on, %s.real.why] : null)" % (A, A, A, A, A)))
+                if r and r[1] and (key is None or r[0] == key): return r
+                await pg.evaluate(EV, "(function(){ var A = %s; if (A) { A.root.visible = true; for (var i = 0; i < 3; i++) LUNA.update(A, 1/30, {}); } return 1; })()" % A); await pg.wait_for_timeout(700)
+            return r
+        PR = "JSON.stringify(JOBP.probe(%s))"
+        M = "MXS.city.taipei.A"; r = await real(M, None)
+        p = json.loads(await pg.evaluate(EV, PR % M)) if r and r[1] else {}
+        need(bool(r and r[1]) and r[0] in ('max_warm', 'max_cool') and p.get('who') == 'max' and not p.get('drawn') and p.get('finite'), 'Max at the training centre: his body (%s), the drawn figure hidden' % (r and r[0]), r)
+        if p.get('on'):
+            ht = p['headTop'] - p['root'][1]; need(1.74 < ht < 1.9 and p['glasses'] and 'watch' in p['parts'] and abs(p['minY'] - p['root'][1]) < 0.03, 'Max: %.2f m to the top of the hair, the glasses, the watch, the soles on the ground' % ht, {k: p.get(k) for k in ('headTop', 'headLow', 'glasses', 'parts', 'minY')})
+            other = 'max_warm' if r[0] == 'max_cool' else 'max_cool'
+            await pg.evaluate(EV, "(MAX.setOutfit(%s, '%s'), 1)" % (M, 'shirt' if other == 'max_warm' else 'jacket')); r2 = await real(M, other)
+            need(bool(r2 and r2[0] == other and r2[1]), 'Max: the clothes follow the weather (%s -> %s)' % (r[0], other), r2)
+            await pg.evaluate(EV, "(function(){ var A = %s; LUNA.setMode(A, 'wave'); for (var i = 0; i < 24; i++) LUNA.update(A, 1/30, {}); return 1; })()" % M); w = json.loads(await pg.evaluate(EV, PR % M))
+            need(w['hand_r'][1] > w['head'][1] - 0.12 and w['wave'] > 0.8, 'Max: the wave (the right hand up by the head)', {'hand_r': w['hand_r'][1], 'head': w['head'][1], 'wave': w['wave']})
+            await pg.evaluate(EV, "(LUNA.setMode(%s, 'idle'), 1)" % M)
+        await pg.evaluate(EV, "(OLW.G.visible = true, 1)"); L = "OLW.A"; r = await real(L, 'ol_casual')
+        p = json.loads(await pg.evaluate(EV, PR % L)) if r and r[1] else {}
+        need(bool(r and r[1]) and p.get('who') == 'ol' and not p.get('drawn') and p.get('finite') and 'cardigan' in p.get('parts', []) and 'watch' in p.get('parts', []), 'the account manager on the lawn: her body, the cardigan, the watch', {'r': r, 'parts': p.get('parts')})
+        if p.get('on'):
+            ph = p['pelvis'][1] - p['root'][1]; need(0.05 < ph < 0.22 and abs(p['minY'] - p['root'][1]) < 0.05 and p['foot_l'][1] - p['root'][1] < 0.12, 'on the lawn: seated on the grass (the hips %.2f m up), the feet on the ground' % ph, {k: p.get(k) for k in ('pelvis', 'foot_l', 'foot_r', 'minY', 'root')})
+            await pg.evaluate(EV, "(OLW.waveT = 30, 1)"); await pg.wait_for_timeout(1500); w = json.loads(await pg.evaluate(EV, PR % L)); await pg.evaluate(EV, "(OLW.waveT = 0, 1)")
+            need(w['hand_r'][1] > w['head'][1] - 0.12, 'on the lawn: she waves (the right hand up)', {'hand_r': w['hand_r'][1], 'head': w['head'][1]})
+        B = "window._B"; await pg.evaluate(EV, "(function(){ var A = MAX.buildOL({ seed: 3 }); window._B = A; var L = OLW.A.root; L.parent.add(A.root); A.root.position.copy(L.position); A.root.position.x += 1.8; A.root.scale.setScalar(1.16); LUNA.setMode(A, 'sip'); return 1; })()"); r = await real(B, 'ol_day')
+        p = json.loads(await pg.evaluate(EV, "(function(){ var A = window._B; A.real.body.drv.pz.t = 3; LUNA.update(A, 1/60, {}); return JSON.stringify(JOBP.probe(A)); })()")) if r and r[1] else {}
+        need(bool(r and r[1]) and 'cup' in p.get('parts', []) and 'cardigan' in p.get('parts', []) and 0.44 < p['pelvis'][1] - p['root'][1] < 0.6, 'by day on the bench: the dress, the cardigan, her coffee; seated (the hips %.2f m up)' % ((p.get('pelvis') or [0, 0])[1] - (p.get('root') or [0, 0])[1]), {'r': r, 'parts': p.get('parts')})
+        if p.get('on'):
+            q = json.loads(await pg.evaluate(EV, "(function(){ var A = window._B; A.real.body.drv.pz.t = 0.9; LUNA.update(A, 1/60, {}); return JSON.stringify(JOBP.probe(A)); })()"))
+            d = sum((q['hand_r'][i] - q['head'][i]) ** 2 for i in range(3)) ** 0.5; need(d < 0.3, 'by day on the bench: the coffee raised to her lips (the hand %.2f m from the head)' % d, {'hand_r': q['hand_r'], 'head': q['head']})
+            await pg.evaluate(EV, "(window._B.root.parent.remove(window._B.root), 1)")
+        await pg.evaluate(EV, "window.ISLE_RAIN = 1"); await pg.wait_for_timeout(3000); r = await real("OLR.A", None)
+        u = json.loads(await pg.evaluate(EV, "JSON.stringify(ISLE_x.olr())")); hd = json.loads(await pg.evaluate(EV, "(function(){ var h = JOBP.hand(OLR.A, 'r'), u = OLR.u.getWorldPosition(new THREE.Vector3()); return JSON.stringify(h ? h.distanceTo(u) : null); })()"))
+        need(bool(r and r[1]) and u.get('hold') and u.get('canOverHer', 9) < 0.5 and hd is not None and hd < 0.08, 'in the rain: Max holds the umbrella over her, its shaft in his hand (%.3f m)' % (hd or 9), {'r': r, 'olr': u})
+        await pg.evaluate(EV, "window.ISLE_RAIN = 0")
+        need(not errs, 'no page errors (the stylised people)', errs[:3])
         await ctx.close()
         SITES = "JSON.stringify(TRS.sites.map(function (s) { return [s.cat, !!(s.A.real && s.A.real.on), s.A.real && s.A.real.why, s.A.body.visible]; }).concat([JOBP.state(), LUNA.quality()]))"
         async def other(url, init, route=None, wait=60):
