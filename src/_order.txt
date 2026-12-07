@@ -165,3 +165,4 @@ island_bb.js
 island_c.js
 rights.js
 page.js
+evo.js

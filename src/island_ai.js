@@ -70,5 +70,5 @@
     if (!B || window.ISLE_NOBOOT) { if (!root) buildDom(); return veilRun(null, function () { _openAI(o); try { portalMesh(); } catch (e2) {} warm(); }); }
     if (B.guide) { try { if (/^#\/island/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); } catch (e) {} B.done(B.T.guide); guideMenu(); return; } bootStaged(o); };
   /* (v83) the technical data chosen on the loader: the guide opens with its list of products out, so the next step is one tap */
-  function guideMenu() { setTimeout(function () { try { if (!isOpen && typeof Menu !== 'undefined' && Menu.open) Menu.open(true); } catch (e) {} }, 520); }
+  function guideMenu() { setTimeout(function () { try { if (!isOpen && typeof Menu !== 'undefined' && Menu.open) { if (!(typeof EVO !== 'undefined' && EVO.open && EVO.open())) Menu.open(true); } } catch (e) {} }, 520); } /* (v99) the finder */
   window.ISLE_x.intro = function () { var B = window.__boot; return { run: BOOT.run, ready: BOOT.ready, film: BOOT.film, gone: B ? B.gone : null, took: BOOT.took, pct: B ? B.el.getAttribute('aria-valuenow') : null }; };
