@@ -163,8 +163,9 @@ var JOBP = (function () {
     if (STYLOF[key]) prepStyl(out, key, B, meshes, pelvisY);
     return out;
   }
-  /* (v97) the stylised people: the realistic head taken out of the body (its sculpted head takes its place on the head bone), and what their
-     clothes need from the body: the wrist for the watch, the neck for the hood and the apron's strap, the cardigan's shells, the apron */
+  /* (v97, v98) the stylised people: the realistic head taken out of the body (the sculpted head takes its place on the head bone), and what
+     their clothes need from the body: the wrist for the watch, the neck for the hood and the apron's strap, the cardigan's shells, the apron,
+     the dress's skirt, where the tee's mark, the pocket, the buttons and the bag's strap lie */
   function prepStyl(out, key, B, meshes, pelvisY) {
     var Bd = meshes.body, g = Bd.geometry, HD = boneIdx(Bd, ['head']), ix = g.index, keep = [], i, k;
     for (i = 0; i < ix.count; i += 3) { var a = ix.getX(i), b = ix.getX(i + 1), c = ix.getX(i + 2); if (Math.min(weightOf(g, a, HD), weightOf(g, b, HD), weightOf(g, c, HD)) > 0.45) continue; keep.push(a, b, c); }
@@ -178,26 +179,46 @@ var JOBP = (function () {
     var NK = boneIdx(Bd, ['neck_']), m3 = inv('spine_03'), nb = B.neck_01.position.clone(), nr = [], q = V();
     for (i = 0; i < g.attributes.position.count; i++) { if (weightOf(g, i, NK) < 0.5) continue; restAt(Bd, i, q).applyMatrix4(m3); nr.push(Math.hypot(q.x - nb.x, q.z - nb.z)); }
     nr.sort(function (x, y) { return x - y; }); out.neck = { base: nb, r: nr.length ? nr[Math.floor(nr.length * 0.6)] : 0.06 };
-    var O = meshes.outfit; if (!O) return; var go = O.geometry, cx = B.spine_02.getWorldPosition(V()).x, cz = B.spine_02.getWorldPosition(V()).z, ARM = boneIdx(O, ['upperarm_', 'lowerarm_', 'hand_']), LEG = boneIdx(O, ['thigh_', 'calf_', 'foot_']), NECK = boneIdx(O, ['neck_', 'head']);
-    var sh = B.upperarm_l.getWorldPosition(V()).y, kn = B.calf_l.getWorldPosition(V()).y;
-    if (STYLOF[key] === 'ol') { /* the cardigan: over the top from the hips up (sleeves included), and over the bare arms down to the wrists; u round the body, v up */
-      var y0 = pelvisY + 0.02, u = function (p) { return [Math.abs(Math.atan2(p.x - cx, p.z - cz)) / Math.PI, (p.y - y0) * 2.2]; };
-      out.cardigan = shell(O, function (v) { return weightOf(go, v, LEG) <= 0.6 && weightOf(go, v, NECK) < 0.5 && restAt(O, v, wp).y >= y0 - 0.04; }, 0.011, u, function (v) { var p = restAt(O, v, wp); return Math.min(soft(p.y - y0, 0.02), soft(0.42 - weightOf(go, v, NECK), 0.15), soft(Math.abs(Math.atan2(p.x - cx, p.z - cz)) / Math.PI - 0.06, 0.03) + (weightOf(go, v, ARM) > 0.5 ? 1 : 0)); });
+    /* her ankles are bare (the references): the socks of the shoes' model, a patch of their own on its sheet, are taken out */
+    if (STYLOF[key] === 'ol' && meshes.shoes && meshes.shoes.geometry.attributes.uv && meshes.shoes.geometry.index) { var gs = meshes.shoes.geometry, uvs = gs.attributes.uv, is = gs.index, ks = [], sock = function (v) { return uvs.getX(v) > 0.772 && uvs.getY(v) > 0.85; };
+      for (i = 0; i < is.count; i += 3) { var s0 = is.getX(i), s1 = is.getX(i + 1), s2 = is.getX(i + 2); if (sock(s0) && sock(s1) && sock(s2)) continue; ks.push(s0, s1, s2); } out.socksOut = (is.count - ks.length) / 3; gs.setIndex(ks); }
+    var O = meshes.outfit; if (!O) return; var go = O.geometry, nO = go.attributes.position.count, cx = B.spine_02.getWorldPosition(V()).x, cz = B.spine_02.getWorldPosition(V()).z, ARM = boneIdx(O, ['upperarm_', 'lowerarm_', 'hand_']), LEG = boneIdx(O, ['thigh_', 'calf_', 'foot_']), NECK = boneIdx(O, ['neck_', 'head']);
+    var sh = B.upperarm_l.getWorldPosition(V()).y, kn = B.calf_l.getWorldPosition(V()).y, hipY = B.thigh_l.getWorldPosition(V()).y;
+    /* the rest positions of the clothes, once */ var RP = []; for (i = 0; i < nO; i++) RP.push(restAt(O, i, V()));
+    function pick(test, score) { var best = null, bs = -1e9; for (var v = 0; v < nO; v++) { var p = RP[v]; if (!test(p, v)) continue; var sc = score(p, v); if (sc > bs) { bs = sc; best = p; } } return best ? best.clone() : null; }
+    function front(x, y, off) { var p = pick(function (p, v) { return Math.abs(p.x - x) < 0.014 && Math.abs(p.y - y) < 0.014 && weightOf(go, v, ARM) < 0.3; }, function (p) { return p.z; }); return p ? p.add(V().set(0, 0, off)) : null; }
+    if (STYLOF[key] === 'ol') { /* the cardigan: over the top from the hips up (its sleeves included), and over the bare arms down to the wrists. u: round the body from the middle of the front, v: up from below the hem to the shoulders — its front opening and its hem are cut by the cloth's painting */
+      var day = key === 'ol_day', co = day ? 0.015 : 0.011, y0 = day ? hipY + 0.078 : pelvisY - 0.005, y1 = sh + 0.075, u = function (p) { return [Math.abs(Math.atan2(p.x - cx, p.z - cz)) / Math.PI, clamp((p.y - y0) / (y1 - y0), 0, 1)]; };
+      /* over the dress it ends at the waist, on the skirt's top; its hem is the painting's (the triangles run on below it, so the edge is not theirs) */
+      out.cardigan = shell(O, function (v) { return weightOf(go, v, NECK) < 0.5 && RP[v].y >= y0 - 0.075; }, co, u, function (v) { return soft(0.42 - weightOf(go, v, NECK), 0.15); });
       var gb = Bd.geometry, AR = boneIdx(Bd, ['upperarm_', 'lowerarm_']), HA2 = boneIdx(Bd, ['hand_', 'thumb_', 'index_', 'middle_', 'ring_', 'pinky_']);
-      out.cardArms = shell(Bd, function (v) { return weightOf(gb, v, AR) >= 0.3 && weightOf(gb, v, HA2) < 0.75; }, 0.01, function (p) { return [p.x * 3, p.y * 3]; }, function (v) { return Math.min(soft(weightOf(gb, v, AR) - 0.45, 0.1), soft(0.28 - weightOf(gb, v, HA2), 0.1)); });
-      out.cardRange = [y0, sh];
-      /* the buttons down her left front edge, and the bag's strap from her left shoulder across to her right hip: points on the front of the clothes */
-      var front = function (x, y, off) { var best = null, bz = -1e9, p = V(); for (var v = 0; v < go.attributes.position.count; v += 1) { restAt(O, v, p); if (Math.abs(p.x - x) < 0.012 && Math.abs(p.y - y) < 0.012 && p.z > bz && weightOf(go, v, ARM) < 0.3) { bz = p.z; best = p.clone(); } } return best ? best.add(V().set(0, 0, off)) : null; };
+      out.cardArms = shell(Bd, function (v) { return weightOf(gb, v, AR) >= 0.3 && weightOf(gb, v, HA2) < 0.75; }, 0.01, null, function (v) { return Math.min(soft(weightOf(gb, v, AR) - 0.45, 0.1), soft(0.28 - weightOf(gb, v, HA2), 0.1)); });
+      /* the buttons down her left front edge, and the bag's strap from her left shoulder across to her right hip */
       var m2 = inv('spine_02'), m1 = inv('spine_01'); out.btn = [];
-      for (k = 0; k < 4; k++) { var yb2 = y0 + 0.05 + k * (sh - 0.16 - y0 - 0.05) / 3, fp = front(cx + 0.072, yb2, 0.013); if (fp) out.btn.push({ bone: k < 2 ? 'spine_01' : 'spine_02', p: fp.applyMatrix4(k < 2 ? m1 : m2) }); }
+      for (k = 0; k < 4; k++) { var yb2 = y0 + 0.07 + k * (sh - 0.2 - y0 - 0.07) / 3, rb = pick(function (p) { return Math.abs(p.y - yb2) < 0.014 && p.z > cz; }, function (p) { return -Math.abs(Math.abs(Math.atan2(p.x - cx, p.z - cz)) / Math.PI - 0.105) + (p.x > cx ? 0 : -9); }); if (rb) out.btn.push({ bone: k < 2 ? 'spine_01' : 'spine_02', p: rb.add(V().set(0, 0, co + 0.003)).applyMatrix4(k < 2 ? m1 : m2) }); }
       var ls = B.upperarm_l.getWorldPosition(V()), rh = B.thigh_r.getWorldPosition(V()), m3b = inv('spine_03'); out.strap = [];
-      for (k = 0; k <= 8; k++) { var tt = k / 8, x2 = ls.x - 0.06 + (rh.x - 0.03 - (ls.x - 0.06)) * tt, y2 = ls.y + 0.02 + (rh.y + 0.1 - ls.y - 0.02) * tt, f2 = front(x2, y2, 0.018); if (f2) out.strap.push(f2.applyMatrix4(m3b)); }
-      var mp = inv('pelvis'); out.bagAt = V(rh.x - 0.085, rh.y + 0.06, cz + 0.03).applyMatrix4(mp); }
-    else { /* the bar's apron: the front of the clothes from the chest down to the knees */
-      var ya = kn + 0.06, yb = sh - 0.09;
-      out.apron = shell(O, function (v) { var p = restAt(O, v, wp); return p.y >= ya - 0.03 && p.y <= yb + 0.03 && p.z > cz - 0.03 && weightOf(go, v, ARM) < 0.5; }, 0.012, function (p) { return [Math.atan2(p.x - cx, p.z - cz) / Math.PI, (p.y - ya) / (yb - ya)]; },
-        function (v) { var p = restAt(O, v, wp), a = Math.abs(Math.atan2(p.x - cx, p.z - cz)) / Math.PI, top = p.y > yb - 0.12; return Math.min(soft(p.y - ya, 0.015), soft(yb - p.y, 0.015), soft((top ? 0.17 : 0.36) - a, 0.03), soft(0.3 - weightOf(go, v, ARM), 0.1)); });
-      out.apronRange = [ya, yb]; }
+      for (k = 0; k <= 8; k++) { var tt = k / 8, x2 = ls.x - 0.05 + (rh.x - 0.03 - (ls.x - 0.05)) * tt, y2 = ls.y + 0.02 + (rh.y + 0.1 - ls.y - 0.02) * tt, f2 = front(x2, y2, 0.02); if (f2) out.strap.push(f2.applyMatrix4(m3b)); }
+      out.bagAt = V(rh.x - 0.08, rh.y + 0.06, cz + 0.03).applyMatrix4(inv('pelvis'));
+      if (key === 'ol_day') out.skirt = skirtGeo(O, B, RP, go, cx, cz, hipY + 0.11, kn + 0.04); }
+    else { /* the bar's apron: the front of the clothes from the chest down to the knees, its outline cut by the cloth's painting (u across the front, v up) */
+      var ya = kn + 0.05, yb = sh - 0.08;
+      out.apron = shell(O, function (v) { var p = RP[v]; return p.y >= ya - 0.03 && p.y <= yb + 0.03 && p.z > cz - 0.04 && weightOf(go, v, ARM) < 0.5; }, 0.012, function (p) { return [0.5 + 0.5 * Math.atan2(p.x - cx, p.z - cz) / Math.PI, clamp((p.y - ya) / (yb - ya), 0, 1)]; }, function (v) { return soft(0.3 - weightOf(go, v, ARM), 0.1); });
+      /* the mark on the tee's left chest, the pocket on the outside of the right leg */
+      var mk = front(cx + 0.062, sh - 0.105, 0.004); if (mk) out.mark = mk.applyMatrix4(inv('spine_03'));
+      var TR = boneIdx(O, ['thigh_r']), ym = (hipY + kn) / 2 - 0.01, pk = pick(function (p, v) { return Math.abs(p.y - ym) < 0.02 && weightOf(go, v, TR) > 0.6; }, function (p) { return -p.x; }); if (pk) out.pocket = pk.add(V().set(-0.004, 0, 0.005)).applyMatrix4(inv('thigh_r')); }
+  }
+  /* (v98) the skirt of her dress: a flared cone from the waist to above the knees, hung on the pelvis at the waist and more and more on the two
+     thighs towards the hem, so it lies over her legs when she sits. Built in the rest pose, then taken into the clothes' own vertex space
+     (their vertices are quantised; the bones' inverse bind matrices carry the scale) so that it binds to the same skeleton */
+  function skirtGeo(O, B, RP, go, cx, cz, yw, yh) {
+    var rx = 0.01, rz = 0.01, i, j, NA = 40, NR = 9; var ARM = boneIdx(O, ['upperarm_', 'lowerarm_', 'hand_']); RP.forEach(function (p, v) { if (Math.abs(p.y - yw) < 0.025 && weightOf(go, v, ARM) < 0.2) { rx = Math.max(rx, Math.abs(p.x - cx)); rz = Math.max(rz, Math.abs(p.z - cz)); } });
+    var M = new THREE.Matrix4().copy(O.matrixWorld).multiply(O.bindMatrixInverse).multiply(O.skeleton.bones[0].matrixWorld).multiply(O.skeleton.boneInverses[0]).multiply(O.bindMatrix), Mi = M.clone().invert();
+    var bi = {}; O.skeleton.bones.forEach(function (b, k) { bi[b.name] = k; }); var P = [], SI = [], SW = [], I = [], p = V();
+    for (j = 0; j <= NR; j++) { var f = j / NR, y = yw + (yh - yw) * f, fl = Math.pow(f, 0.8);
+      for (i = 0; i <= NA; i++) { var a = i / NA * Math.PI * 2, pleat = 1 + 0.03 * Math.sin(a * 11) * f, x = Math.sin(a) * (rx + 0.008) * (1 + 0.5 * fl) * pleat, z = Math.cos(a) * (rz + 0.008) * (1 + (Math.cos(a) > 0 ? 0.22 : 0.4) * fl) * pleat, sl = 0.5 + 0.5 * Math.tanh(3 * Math.sin(a)), wp = 1 - (0.3 + 0.63 * smoothstep(-0.35, 0.25, Math.cos(a))) * smoothstep(0.12, 0.8, f); /* the front follows the thighs, the back hangs from the hips */
+        p.set(cx + x, y, cz + z).applyMatrix4(Mi); P.push(p.x, p.y, p.z); SI.push(bi.pelvis, bi.thigh_l, bi.thigh_r, 0); SW.push(wp, (1 - wp) * sl, (1 - wp) * (1 - sl), 0); } }
+    for (j = 0; j < NR; j++) for (i = 0; i < NA; i++) { var a0 = j * (NA + 1) + i, b0 = a0 + NA + 1; I.push(a0, a0 + 1, b0, b0, a0 + 1, b0 + 1); }
+    var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4)); g.setIndex(I); g.computeVertexNormals(); g.computeBoundingSphere(); return g;
   }
   /* an original hard hat: a smooth shell over the suspension, a raised crown rib, a narrow rim and a short peak at the front */
   function hardHat(H, hex) {
@@ -228,23 +249,26 @@ var JOBP = (function () {
     var drv = driver(scene, B, prep, sex);
     return { scene: scene, bones: B, meshes: meshes, hat: hat, drv: drv, sex: sex };
   }
-  /* (v97) Max and the account manager: the body as built, the skin one smooth colour (the sculpted head's), the head and what they wear from
-     people_style.js on their bones */
+  /* (v97, v98) Max and the account manager: the body as built, the skin one smooth colour (the sculpted head's), the head and what they wear
+     from people_style.js on their bones */
   function makeStyl(prep, key, opt, scene, B, meshes, M, shadows) {
-    var who = STYLOF[key], sex = SEXOF[key], P = window.PSTY;
+    var who = STYLOF[key], sex = SEXOF[key], P = window.PSTY, look = key.split('_')[1];
     meshes.forEach(function (m) { m.material = m.material.clone(); tuneMaterial(m.material); m.receiveShadow = true; m.castShadow = shadows; m.frustumCulled = false; });
-    if (M.body) { var bm = M.body.material; bm.map = null; bm.color.set(P.skin(who)); bm.roughness = 0.6; bm.needsUpdate = true; }
+    if (M.body) { var bm = M.body.material; bm.map = null; bm.color.set(P.skin(who)); bm.roughness = 0.62; bm.needsUpdate = true; }
     function dress(src, geo, mat, name) { if (!src || !geo) return null; var sm = new THREE.SkinnedMesh(geo, mat); sm.name = name; sm.position.copy(src.position); sm.quaternion.copy(src.quaternion); sm.scale.copy(src.scale); src.parent.add(sm); sm.bindMode = src.bindMode; sm.bind(src.skeleton, src.bindMatrix); sm.castShadow = shadows; sm.receiveShadow = true; sm.frustumCulled = false; meshes.push(sm); return sm; }
     scene.updateMatrixWorld(true);
-    var look = key.split('_')[1], H = P.head(who, { glasses: who === 'max' ? (look === 'cool' ? 'rect' : 'round') : null }), h = prep.head;
-    H.group.position.set(h.cx, (h.top + h.bottom) / 2 + P.FIT[who].dy, h.cz + P.FIT[who].dz); H.group.scale.setScalar(P.FIT[who].s); B.head.add(H.group);
-    /* the top of the neck, where the realistic head was taken out: closed by a plug of skin under the sculpted jaw */ if (M.body) { var nr = (prep.neck && prep.neck.r) || 0.055, plug = new THREE.Mesh(new THREE.CylinderGeometry(nr * 0.9, nr * 0.94, 0.13, 24, 1, false), M.body.material); plug.position.set(h.cx, h.bottom + 0.035, h.cz - 0.012); plug.name = 'neckPlug'; B.head.add(plug); }
-    if (who === 'max') { P.watch(B.lowerarm_l, prep.wrist.l, false); if (look === 'cool') P.hood(B.spine_03, prep.neck);
-      if (opt.apron && prep.apron) { var am = new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: 0.82, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }); dress(M.outfit, prep.apron, am, 'apron'); P.apronStrap(B.spine_03, prep.neck); } }
-    else { P.watch(B.lowerarm_l, prep.wrist.l, true); var kt = P.knit(); var cm = new THREE.MeshStandardMaterial({ map: kt, color: 0xc89a66, roughness: 0.9, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
-      dress(M.outfit, prep.cardigan, cm, 'cardigan'); dress(M.body, prep.cardArms, cm, 'cardigan_arms'); P.cardiButtons(B.spine_02, B.spine_01, prep);
+    var F = P.FIT[who], H = P.head(who, { glasses: who === 'max' ? (look === 'cool' ? 'rect' : 'round') : null }), h = prep.head;
+    H.group.scale.setScalar(F.s); H.group.position.set(h.cx, h.bottom + F.dy + H.chin * F.s, h.cz + F.dz); B.head.add(H.group);
+    /* the top of the neck, where the realistic head was taken out: closed by a plug of skin under the sculpted jaw */ if (M.body) { var nr = (prep.neck && prep.neck.r) || 0.05, plug = new THREE.Mesh(new THREE.CylinderGeometry(nr * 0.92, nr * 0.96, 0.12, 24, 1, false), M.body.material); plug.position.set(h.cx, h.bottom + 0.03, h.cz - 0.012); plug.name = 'neckPlug'; B.head.add(plug); }
+    if (who === 'max') { P.watch(B.lowerarm_l, prep.wrist.l, false);
+      if (look === 'cool') P.hood(B.spine_03, prep.neck); else { P.teeMark(B.spine_03, prep.mark); P.pocket(B.thigh_r, prep.pocket); }
+      if (opt.apron && prep.apron) { dress(M.outfit, prep.apron, new THREE.MeshStandardMaterial({ map: P.clothTex('apron'), roughness: 0.82, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), 'apron'); P.apronStrap(B.spine_03, prep.neck); } }
+    else { P.watch(B.lowerarm_l, prep.wrist.l, true);
+      if (prep.skirt) dress(M.outfit, prep.skirt, new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.86, side: THREE.DoubleSide }), 'skirt');
+      dress(M.outfit, prep.cardigan, new THREE.MeshStandardMaterial({ map: P.clothTex('cardigan'), roughness: 0.9, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), 'cardigan');
+      dress(M.body, prep.cardArms, new THREE.MeshStandardMaterial({ color: 0xdba76c, roughness: 0.9, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), 'cardigan_arms'); P.cardiButtons(B.spine_02, B.spine_01, prep);
       if (look === 'day') { P.bag(B.pelvis, B.spine_03, prep); H.cup = P.cup(B.hand_r); } }
-    scene.traverse(function (o) { if (o.isMesh && !o.isSkinnedMesh) { o.castShadow = shadows; o.receiveShadow = true; } });
+    scene.traverse(function (o) { if (o.isMesh && !o.isSkinnedMesh && o.name !== 'styFace') { o.castShadow = shadows; o.receiveShadow = true; } });
     scene.updateMatrixWorld(true);
     var drv = driver(scene, B, prep, sex); drv.styl = H;
     return { scene: scene, bones: B, meshes: meshes, hat: null, drv: drv, sex: sex, who: who, key: key, head: H };
@@ -446,10 +470,10 @@ var JOBP = (function () {
 
   /* measurements for the checks: each realistic figure's joints, its lowest vertex and how the clothes sit */
   function probe(A) { var R = A && A.real; if (!R || !R.on) return R ? { on: false, why: R.why } : null; var b = R.body, B = b.bones; A.root.updateWorldMatrix(true, true); var wp = function (n) { return B[n].getWorldPosition(V()).toArray().map(function (x) { return +x.toFixed(4); }); };
-    var o = { on: true, sex: b.sex, key: R.key, who: b.who || null, root: A.root.getWorldPosition(V()).toArray().map(function (x) { return +x.toFixed(4); }), head: wp('head'), pelvis: wp('pelvis'), hand_l: wp('hand_l'), hand_r: wp('hand_r'), foot_l: wp('foot_l'), foot_r: wp('foot_r'), meshes: b.meshes.map(function (m) { return m.name + (m.visible ? '' : '(hidden)'); }), hat: !!b.hat, drawn: A.body.visible, gait: b.drv.info() };
+    var o = { on: true, sex: b.sex, key: R.key, bkey: b.key || null, who: b.who || null, root: A.root.getWorldPosition(V()).toArray().map(function (x) { return +x.toFixed(4); }), head: wp('head'), pelvis: wp('pelvis'), hand_l: wp('hand_l'), hand_r: wp('hand_r'), foot_l: wp('foot_l'), foot_r: wp('foot_r'), meshes: b.meshes.map(function (m) { return m.name + (m.visible ? '' : '(hidden)'); }), hat: !!b.hat, drawn: A.body.visible, gait: b.drv.info() };
     var minY = 1e9, maxY = -1e9, finite = true, p = V(); b.meshes.forEach(function (m) { if (!m.visible) return; m.skeleton.update(); var n = m.geometry.attributes.position.count; for (var i = 0; i < n; i += 3) { restAt(m, i, p); if (!isFinite(p.x + p.y + p.z)) finite = false; minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); } });
     o.minY = +minY.toFixed(4); o.maxY = +maxY.toFixed(4); o.finite = finite; if (b.hat) o.hatY = +b.hat.getWorldPosition(V()).y.toFixed(4);
-    if (b.head) { var hb = new THREE.Box3().setFromObject(b.head.group); o.headTop = +hb.max.y.toFixed(4); o.headLow = +hb.min.y.toFixed(4); o.glasses = !!b.head.glasses; o.parts = []; b.scene.traverse(function (q) { if (q.name && /^(watch|cup|cardigan|cardigan_arms|apron)$/.test(q.name)) o.parts.push(q.name); }); o.mode = A.mode; o.wave = +b.drv.pz.wave.toFixed(2); }
+    if (b.head) { var hb = new THREE.Box3().setFromObject(b.head.group); o.headTop = +hb.max.y.toFixed(4); o.headLow = +hb.min.y.toFixed(4); o.glasses = !!b.head.glasses; o.parts = []; b.scene.traverse(function (q) { if (q.name && /^(watch|cup|cardigan|cardigan_arms|apron|skirt|bag|mark|pocket)$/.test(q.name)) o.parts.push(q.name); }); o.mode = A.mode; o.wave = +b.drv.pz.wave.toFixed(2); }
     return o; }
   function handOf(A, sd) { var R = A && A.real; return R && R.on ? R.body.drv.hand(sd) : null; }
   return { realize: realize, relook: relook, hand: handOf, files: FILES, state: function () { var o = {}; for (var k in ST) { var P = ST[k].prep; o[k] = { st: ST[k].st, why: ST[k].why || '' }; if (P) { o[k].tris = P.tris; o[k].vest = P.vest ? P.vest.index.count / 3 : 0; o[k].sleeves = P.sleeves ? P.sleeves.index.count / 3 : 0; o[k].head = P.head; o[k].vestRange = P.vestRange; } } return o; }, log: function () { return LOG; }, probe: probe, canLoad: canLoad };
