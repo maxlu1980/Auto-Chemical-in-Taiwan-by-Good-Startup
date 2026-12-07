@@ -10,7 +10,7 @@
 # published page. docs/index.html carries the document skeleton (doctype, head, meta) for GitHub Pages; build/guide.min.html is the
 # same content without the skeleton, for hosts that wrap the page themselves (claude.ai artifacts). test_local.html / test_min.html
 # inline three.js from vendor/ so the automated tests run from file:// without the network.
-import os, re, shutil, subprocess, sys, tempfile
+import base64, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'src')
@@ -121,8 +121,17 @@ def build(docs_dir, out_dir):
     open(os.path.join(out_dir, 'test_min.html'), 'w', encoding='utf-8').write(skeleton(mini, True))
     au = os.path.join(DOCS, 'audio')
     if os.path.isdir(au): shutil.copytree(au, os.path.join(out_dir, 'audio'), dirs_exist_ok=True)  # the recorded music beside the test pages (served over http, they play it)
-    ch = os.path.join(DOCS, 'chars')
-    if os.path.isdir(ch): shutil.copytree(ch, os.path.join(out_dir, 'chars'), dirs_exist_ok=True)  # (v95) the people of the jobsites, beside the test pages the same way
+    # (v95) the people of the jobsites: each binary glTF of tools/chars/ as a script beside the page (base64), the same for the site, the test
+    # pages and the artifact (a host that serves no .glb serves a script); a stale or missing one is written again
+    tc = os.path.join(ROOT, 'tools', 'chars')
+    for k in ('m', 'f'):
+        g = os.path.join(tc, 'worker_%s.glb' % k)
+        if not os.path.exists(g): continue
+        js = ('/* (v95) the %s of the training grounds: tools/chars/worker_%s.glb (built from CC0 data, see tools/chars/README.md) in base64, for src/jobsite_people.js */\n'
+              'window.JOBP_GLB = window.JOBP_GLB || {}; JOBP_GLB.%s = "%s";\n') % ('man' if k == 'm' else 'woman', k, k, base64.b64encode(open(g, 'rb').read()).decode('ascii'))
+        for d in (os.path.join(docs_dir, 'chars'), os.path.join(out_dir, 'chars')):
+            os.makedirs(d, exist_ok=True); p = os.path.join(d, 'worker_%s.js' % k)
+            if not os.path.exists(p) or read(p) != js: open(p, 'w', encoding='utf-8').write(js)
     print('build: guide.html %.2f MB, guide.min.html %.2f MB, docs/index.html %.2f MB' % (len(full.encode('utf-8')) / 1e6, len(mini.encode('utf-8')) / 1e6, os.path.getsize(os.path.join(docs_dir, 'index.html')) / 1e6))
 
 
