@@ -81,10 +81,18 @@ async def main():
         p = json.loads(await pg.evaluate(EV, PR % M)) if r and r[1] else {}
         need(bool(r and r[1]) and r[0] in ('max_warm', 'max_cool') and p.get('who') == 'max' and not p.get('drawn') and p.get('finite'), 'Max at the training centre: his body (%s), the drawn figure hidden' % (r and r[0]), r)
         if p.get('on'):
-            ht = p['headTop'] - p['root'][1]; need(1.74 < ht < 1.9 and p['glasses'] and 'watch' in p['parts'] and abs(p['minY'] - p['root'][1]) < 0.03, 'Max: %.2f m to the top of the hair, the glasses, the watch, the soles on the ground' % ht, {k: p.get(k) for k in ('headTop', 'headLow', 'glasses', 'parts', 'minY')})
+            ht = p['headTop'] - p['root'][1]; hh = p['headTop'] - p['headLow']; need(1.66 < ht < 1.82 and 4.4 < ht / hh < 5.6 and p['glasses'] and 'watch' in p['parts'] and abs(p['minY'] - p['root'][1]) < 0.03, 'Max: %.2f m to the top of the hair, %.1f heads tall (v98: about five, after the references), the glasses, the watch, the soles on the ground' % (ht, ht / hh), {k: p.get(k) for k in ('headTop', 'headLow', 'glasses', 'parts', 'minY')})
             other = 'max_warm' if r[0] == 'max_cool' else 'max_cool'
             await pg.evaluate(EV, "(MAX.setOutfit(%s, '%s'), 1)" % (M, 'shirt' if other == 'max_warm' else 'jacket')); r2 = await real(M, other)
             need(bool(r2 and r2[0] == other and r2[1]), 'Max: the clothes follow the weather (%s -> %s)' % (r[0], other), r2)
+            pw2 = None
+            for _ in range(40):  # the other model comes in a moment after the key changes
+                pw2 = json.loads(await pg.evaluate(EV, PR % M))
+                if pw2.get('bkey') == other: break
+                await pg.evaluate(EV, "(LUNA.update(%s, 1/30, {}), 1)" % M); await pg.wait_for_timeout(500)
+            need(pw2.get('bkey') == other, 'Max: the other model is on him (%s)' % other, pw2.get('bkey'))
+            if other != 'max_warm': pw2 = p
+            if pw2: need('mark' in pw2['parts'] and 'pocket' in pw2['parts'], 'Max in warm weather: the mark on the tee, the cargo pocket', pw2['parts'])
             await pg.evaluate(EV, "(function(){ var A = %s; LUNA.setMode(A, 'wave'); for (var i = 0; i < 24; i++) LUNA.update(A, 1/30, {}); return 1; })()" % M); w = json.loads(await pg.evaluate(EV, PR % M))
             need(w['hand_r'][1] > w['head'][1] - 0.12 and w['wave'] > 0.8, 'Max: the wave (the right hand up by the head)', {'hand_r': w['hand_r'][1], 'head': w['head'][1], 'wave': w['wave']})
             await pg.evaluate(EV, "(LUNA.setMode(%s, 'idle'), 1)" % M)
@@ -97,7 +105,7 @@ async def main():
             need(w['hand_r'][1] > w['head'][1] - 0.12, 'on the lawn: she waves (the right hand up)', {'hand_r': w['hand_r'][1], 'head': w['head'][1]})
         B = "window._B"; await pg.evaluate(EV, "(function(){ var A = MAX.buildOL({ seed: 3 }); window._B = A; var L = OLW.A.root; L.parent.add(A.root); A.root.position.copy(L.position); A.root.position.x += 1.8; A.root.scale.setScalar(1.16); LUNA.setMode(A, 'sip'); return 1; })()"); r = await real(B, 'ol_day')
         p = json.loads(await pg.evaluate(EV, "(function(){ var A = window._B; A.real.body.drv.pz.t = 3; LUNA.update(A, 1/60, {}); return JSON.stringify(JOBP.probe(A)); })()")) if r and r[1] else {}
-        need(bool(r and r[1]) and 'cup' in p.get('parts', []) and 'cardigan' in p.get('parts', []) and 0.44 < p['pelvis'][1] - p['root'][1] < 0.6, 'by day on the bench: the dress, the cardigan, her coffee; seated (the hips %.2f m up)' % ((p.get('pelvis') or [0, 0])[1] - (p.get('root') or [0, 0])[1]), {'r': r, 'parts': p.get('parts')})
+        need(bool(r and r[1]) and 'cup' in p.get('parts', []) and 'cardigan' in p.get('parts', []) and 'skirt' in p.get('parts', []) and 'bag' in p.get('parts', []) and 0.44 < p['pelvis'][1] - p['root'][1] < 0.6, 'by day on the bench: the dress with its skirt, the cardigan, the bag, her coffee; seated (the hips %.2f m up)' % ((p.get('pelvis') or [0, 0])[1] - (p.get('root') or [0, 0])[1]), {'r': r, 'parts': p.get('parts')})
         if p.get('on'):
             q = json.loads(await pg.evaluate(EV, "(function(){ var A = window._B; A.real.body.drv.pz.t = 0.9; LUNA.update(A, 1/60, {}); return JSON.stringify(JOBP.probe(A)); })()"))
             d = sum((q['hand_r'][i] - q['head'][i]) ** 2 for i in range(3)) ** 0.5; need(d < 0.3, 'by day on the bench: the coffee raised to her lips (the hand %.2f m from the head)' % d, {'hand_r': q['hand_r'], 'head': q['head']})
