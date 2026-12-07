@@ -1,7 +1,7 @@
 {
  "character": "Max (body; cool weather: jacket over a black shirt)",
- "height_m": 1.72,
- "scale_from_source_units": 0.105802,
+ "height_m": 1.59,
+ "scale_from_source_units": 0.097805,
  "bones": 53,
  "meshes": {
   "body": {
@@ -38,7 +38,7 @@
     1024,
     1024
    ],
-   "bytes": 35756,
+   "bytes": 27966,
    "ops": 0
   },
   {
@@ -47,13 +47,13 @@
     512,
     512
    ],
-   "bytes": 33448,
+   "bytes": 14956,
    "ops": 0
   }
  ],
  "quantized": true,
  "tex_max": 1024,
- "glb_bytes": 628056,
+ "glb_bytes": 601824,
  "targets_applied": [
   [
    "macrodetails/asian-male-young",
@@ -88,12 +88,8 @@
    0.0114
   ],
   [
-   "neck/neck-scale-horiz-incr",
-   0.15
-  ],
-  [
-   "neck/neck-scale-depth-incr",
-   0.1
+   "custom/toon-body",
+   1.0
   ]
  ],
  "notes": [

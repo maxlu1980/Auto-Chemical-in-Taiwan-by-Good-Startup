@@ -1,6 +1,6 @@
 {
  "name": "Max (body; cool weather: jacket over a black shirt)",
- "height_m": 1.72,
+ "height_m": 1.59,
  "rig": "game_engine",
  "macro": {
   "gender": 1.0,
@@ -19,12 +19,8 @@
  },
  "details": [
   [
-   "neck/neck-scale-horiz-incr",
-   0.15
-  ],
-  [
-   "neck/neck-scale-depth-incr",
-   0.1
+   "custom/toon-body",
+   1.0
   ]
  ],
  "skin": {

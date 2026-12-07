@@ -48,6 +48,17 @@ def inpaint(rgb, boxes, thr=None):
     return cv2.inpaint(u8, m, 6, cv2.INPAINT_TELEA).astype(np.float32) / 255.0
 
 
+def fill_nearest(rgb, mask, grow=0):
+    """every masked pixel takes the colour of the nearest unmasked one (the painted part carried out over its surroundings, so that
+    nothing of the sheet's background shows at a hem or a seam); grow: the mask widened by that many pixels first"""
+    m = mask.astype(np.uint8)
+    if grow: m = cv2.dilate(m, np.ones((2 * grow + 1, 2 * grow + 1), np.uint8))
+    if m.all() or not m.any(): return rgb
+    _, lab = cv2.distanceTransformWithLabels(m, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    ys, xs = np.nonzero(m == 0); lut = np.zeros((lab.max() + 1, 2), np.int64); lut[lab[ys, xs]] = np.stack([ys, xs], 1)
+    src = lut[lab]; out = rgb.copy(); mm = m.astype(bool); out[mm] = rgb[src[..., 0][mm], src[..., 1][mm]]; return out
+
+
 # ---------- the eye: clean white, a large dark-brown iris, a big pupil, two catchlights ----------
 def eye():
     src = load(os.path.join(MH, 'eyes', 'materials', 'brown_eye.png')); H, W = src.shape[:2]
@@ -158,9 +169,10 @@ def max_warm(rgb, src):  # male_casualsuit06: the white tee -> dark charcoal; th
 def max_cool(rgb, src):  # male_casualsuit05: the jacket -> olive; the striped shirt -> black; the jeans -> charcoal-black
     rgb[int(0.955 * rgb.shape[0]):, int(0.83 * rgb.shape[1]):] = 0.0; rgb = inpaint(rgb, [[0.83, 0.0, 1.0, 0.03]])
     v, s = hsv(rgb); r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    jeans = (b > r + 0.05) & (s > 0.15)
-    stripe = ((r > g + 0.08) & (s > 0.2)) | ((v < 0.16) & (src[..., 3] > 0.5))
     H, W = rgb.shape[:2]; yy, xx = np.mgrid[0:H, 0:W] / np.array([H, W])[:, None, None]
+    jbox = (yy > 0.535) & (xx < 0.625)  # (v98) the jeans by their place on the sheet, the sheet's black carried out of their hems and seams
+    rgb = np.where(jbox[..., None], fill_nearest(rgb, jbox & (v < 0.07), 4), rgb); jeans = jbox
+    stripe = ((r > g + 0.08) & (s > 0.2)) | ((v < 0.16) & (src[..., 3] > 0.5))
     shirt_box = ((xx > 0.57) & (xx < 0.64) & (yy < 0.27)) | ((xx > 0.82) & (xx < 0.93) & (yy > 0.23) & (yy < 0.58)) | ((xx > 0.6) & (xx < 0.82) & (yy > 0.54) & (yy < 0.61)) | ((yy < 0.17) & (xx < 0.21))
     shirt = shirt_box & ~jeans; jacket = ~jeans & ~shirt
     rgb = remap(rgb, jacket, srgb('#3a3c1f'), srgb('#7a7a45')); rgb = remap(rgb, shirt, srgb('#0b0b0c'), srgb('#2a2a2e')); rgb = remap(rgb, jeans, srgb('#121214'), srgb('#36363b')); return rgb
@@ -170,7 +182,8 @@ def ol_casual(rgb, src):  # female_casualsuit01: the blue tee -> black; the jean
     rgb = inpaint(rgb, [[0.712, 0.155, 0.865, 0.315]]); rgb = inpaint(rgb, [[0.487, 0.451, 0.543, 0.476]], thr=22); rgb[int(0.955 * rgb.shape[0]):, int(0.83 * rgb.shape[1]):] = 0.8
     H = rgb.shape[0]; top = np.zeros(rgb.shape[:2], bool); top[:int(0.435 * H)] = True; yy, xx = np.mgrid[0:H, 0:rgb.shape[1]] / H
     top |= (xx > 0.7) & (yy > 0.53) & (yy < 0.88)
-    jeans = ~top & (rgb[..., 2] > rgb[..., 0])
+    v, s_ = hsv(rgb); rgb = np.where(top[..., None], rgb, fill_nearest(rgb, ~top & (s_ < 0.1) & (v > 0.6), 5))  # (v98) the sheet's light grey out of the jeans' hems
+    jeans = ~top
     rgb = remap(rgb, top, srgb('#0e0e10'), srgb('#2e2e33')); rgb = remap(rgb, jeans, srgb('#151c33'), srgb('#5a6c98')); return rgb
 
 
@@ -180,12 +193,26 @@ def ol_day(rgb, src):  # female_elegantsuit01: the striped blouse and the grey s
     rgb = remap(rgb, m & ~btn, srgb('#0c0c0e'), srgb('#2b2b30'), lo=0.05, hi=0.6); rgb[btn] = srgb('#1a1a1c'); return rgb
 
 
-def shoes(accent):
+def shoes(accent, sock=None):
     def f(rgb, src):
         v, s = hsv(rgb); green = (rgb[..., 1] > rgb[..., 0] + 0.08) & (rgb[..., 1] > rgb[..., 2] + 0.05) & (s > 0.25)
         rgb = inpaint(rgb, [[0.44, 0.6, 0.52, 0.68]], thr=40)
+        # (v98) plain white uppers, as in the references: the side stripes, the perforations and the lettering of the source painted over
+        # in one off-white, shaded only by the broad light and dark of the white that was there
+        H, W = rgb.shape[:2]; v2, s2 = hsv(rgb); whb = (s2 < 0.22) & (v2 > 0.5); k = int(0.05 * W) | 1
+        box = np.zeros((H, W), bool); box[int(0.47 * H):int(0.93 * H), int(0.1 * W):int(0.9 * W)] = True
+        closed = cv2.morphologyEx(whb.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))).astype(bool) & box
+        gd = cv2.dilate(green.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool); whf = whb.astype(np.float32); sg = 0.02 * W
+        shade = cv2.GaussianBlur(lum(rgb) * whf, (0, 0), sg) / np.maximum(cv2.GaussianBlur(whf, (0, 0), sg), 1e-3)
+        t = np.clip(0.9 + 0.5 * (shade / max(1e-3, float(np.median(shade[closed]))) - 1), 0.72, 1.03); paint = closed & ~gd
+        rgb[paint] = (srgb('#eeede9')[None, None, :] * t[..., None])[paint]
         L = lum(rgb)[..., None]; rgb = np.where(green[..., None], srgb(accent) * (0.55 + 0.6 * L), rgb)
-        white = (s < 0.2) & (v > 0.45); rgb[white] = np.clip(rgb[white] * 1.08 + 0.04, 0, 1); return rgb
+        v, s = hsv(rgb); white = (s < 0.2) & (v > 0.45); rgb[white] = np.clip(rgb[white] * 1.08 + 0.04, 0, 1)
+        # (v98) the sole: one dark rubber, its tread kept as shading only (the paint and the moulded mark of the source gone)
+        sole = np.zeros((H, W), bool); sole[:int(0.262 * H), int(0.2 * W):] = True; sole &= lum(rgb) > 0.015
+        rgb = inpaint(rgb, [[0.262, 0.115, 0.315, 0.19]]); rgb = remap(rgb, sole, srgb('#111113'), srgb('#2f2f33'), lo=0.02, hi=0.5)
+        if sock is not None: H, W = rgb.shape[:2]; rgb[int(0.84 * H):, int(0.77 * W):] = srgb(sock)  # the sock's patch of the atlas: the colour of the skin (bare ankles) or of the trousers
+        return rgb
     return f
 
 
@@ -197,6 +224,6 @@ if __name__ == '__main__':
     cloth('clothes/male_casualsuit05/male_casualsuit05_diffuse.png', 'max_cool.png', max_cool)
     cloth('clothes/female_casualsuit01/female_casualsuit01_diffuse.png', 'ol_casual.png', ol_casual)
     cloth('clothes/female_elegantsuit01/female_elegantsuit01_diffuse.png', 'ol_day.png', ol_day)
-    cloth('clothes/shoes05/shoes05_diffuse.png', 'shoes_max.png', shoes('#e8742a'))
-    cloth('clothes/shoes05/shoes05_diffuse.png', 'shoes_ol.png', shoes('#d9d9d6'))
+    cloth('clothes/shoes05/shoes05_diffuse.png', 'shoes_max.png', shoes('#e8742a', '#151517'))
+    cloth('clothes/shoes05/shoes05_diffuse.png', 'shoes_ol.png', shoes('#d9d9d6', '#f4c6a4'))
     print('ok')

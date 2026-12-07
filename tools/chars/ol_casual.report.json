@@ -1,7 +1,7 @@
 {
  "character": "the account manager (body; casual: black top, jeans)",
- "height_m": 1.6,
- "scale_from_source_units": 0.107063,
+ "height_m": 1.475,
+ "scale_from_source_units": 0.098698,
  "bones": 53,
  "meshes": {
   "body": {
@@ -38,7 +38,7 @@
     1024,
     1024
    ],
-   "bytes": 43256,
+   "bytes": 28932,
    "ops": 0
   },
   {
@@ -47,13 +47,13 @@
     512,
     512
    ],
-   "bytes": 33294,
+   "bytes": 15124,
    "ops": 0
   }
  ],
  "quantized": true,
  "tex_max": 1024,
- "glb_bytes": 611884,
+ "glb_bytes": 579412,
  "targets_applied": [
   [
    "macrodetails/asian-female-young",
@@ -128,12 +128,8 @@
    0.0142
   ],
   [
-   "neck/neck-scale-horiz-incr",
-   0.15
-  ],
-  [
-   "neck/neck-scale-depth-incr",
-   0.1
+   "custom/toon-body",
+   1.0
   ]
  ],
  "notes": [
