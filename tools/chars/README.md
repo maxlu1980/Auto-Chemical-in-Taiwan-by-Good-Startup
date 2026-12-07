@@ -1,6 +1,6 @@
 # 訓練場的人物模型（v95）
 
-`docs/chars/worker_m.glb`（男性，1.71 m）與 `docs/chars/worker_f.glb`（女性，1.58 m）：訓練場示範工地的施工人員與各城主任講師所用的寫實人物，35 歲的日本成人，原創、參數化的臉與身形。網頁在需要時才從 `chars/` 載入（`src/jobsite_people.js`），載入失敗、以檔案開啟或最低畫質時保留原本的繪製人物。
+`worker_m.glb`（男性，1.71 m）與 `worker_f.glb`（女性，1.58 m）：訓練場示範工地的施工人員與各城主任講師所用的寫實人物，35 歲的日本成人，原創、參數化的臉與身形。建置時（`build.py`）各轉為 base64 的腳本檔 `docs/chars/worker_m.js`、`worker_f.js`（v96 起；腳本檔在 GitHub Pages、artifact 與以檔案開啟的網頁都能載入），網頁在第一位人物出現時才載入（`src/jobsite_people.js`）；載入失敗、超出預算或最低畫質時保留原本的繪製人物。
 
 ## 怎麼做的
 
@@ -23,7 +23,7 @@
 
 | 檔案 | SHA-256 |
 |---|---|
-| `docs/chars/worker_m.glb` | `3dd7d9d3d4353ddb2115ea257e59a5e296ca9afe6be0fdc1dbb1a474621033f3` |
-| `docs/chars/worker_f.glb` | `940d06c5eee8e7c67541dfe6d7264769b29076dbb76bc09c204849f9b353380c` |
+| `tools/chars/worker_m.glb` | `3dd7d9d3d4353ddb2115ea257e59a5e296ca9afe6be0fdc1dbb1a474621033f3` |
+| `tools/chars/worker_f.glb` | `940d06c5eee8e7c67541dfe6d7264769b29076dbb76bc09c204849f9b353380c` |
 | 混合皮膚 `asian_male_35_diffuse.png`（建置時的中間檔，未收錄） | `420c737c95f39a6ea10a6f42b5abfb0720f2f5ecf0040931720eb65534674c37` |
 | 混合皮膚 `asian_female_35_diffuse.png`（同上） | `5576f670b3a2d4aaf5ffbd70d51e2765f4a52076cedf9658660200816ade1b3f` |
