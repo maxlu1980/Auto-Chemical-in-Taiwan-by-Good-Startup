@@ -11,11 +11,12 @@
    at their mock-up, at the door) and the jobsite's clothes and equipment — the work suit in its colour (the casual clothes of the model
    recoloured, long sleeves added over the bare forearms), the high-visibility vest with two reflective bands, safety boots in a dark colour,
    and the hard hat (an original shape fitted to the head, the hair hidden under it) where the figure wore one.
-   The models are files beside the page (chars/, like the recorded music in audio/) and are fetched when the first such figure is made. Until
-   they arrive — and for good where they cannot (a page opened from a file, a network that fails, the lowest quality tier, a file over budget)
-   — the figure keeps its drawn body, so nothing depends on the download. */
+   The models are script files beside the page (chars/worker_m.js, worker_f.js: the binary glTF of tools/chars/ in base64, written by build.py
+   — a script is served by every host of the page, the published artifact included, and loads from a page opened as a file), added when the
+   first such figure is made. Until they arrive — and for good where they cannot (a network that fails, the lowest quality tier, a file over
+   budget or not a glTF) — the figure keeps its drawn body, so nothing depends on the download. */
 var JOBP = (function () {
-  var FILES = { m: 'chars/worker_m.glb', f: 'chars/worker_f.glb' }, WALK = { m: 'walkA', f: 'walkB' };
+  var FILES = { m: 'chars/worker_m.js', f: 'chars/worker_f.js' }, WALK = { m: 'walkA', f: 'walkB' };
   var BUDGET = { tris: 40000, bones: 70, bytes: 3 * 1024 * 1024 };
   var NEED = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head'];
   ['l', 'r'].forEach(function (s) { ['clavicle_', 'upperarm_', 'lowerarm_', 'hand_', 'middle_01_', 'index_01_', 'pinky_01_', 'thigh_', 'calf_', 'foot_'].forEach(function (b) { NEED.push(b + s); }); });
@@ -75,20 +76,19 @@ var JOBP = (function () {
   function contactAt(c, s, u) { var i = Math.round((((u % 1) + 1) % 1) * N) % N; return Math.max(c[s].heel[i], c[s].ball[i]); }
 
   /* ---------- the files ---------- */
-  function canLoad() { return !window.JOBP_OFF && location.protocol !== 'file:' && typeof fetch !== 'undefined' && !!THREE.GLTFLoader && !!THREE.SkeletonUtils && (!!window.JOBP_FORCE || !(window.LUNA && LUNA.quality && LUNA.quality() < 1)); } // the lowest quality tier keeps the drawn figures (JOBP_FORCE: the tests, which run at that tier)
+  function canLoad() { return !window.JOBP_OFF && !!THREE.GLTFLoader && !!THREE.SkeletonUtils && (!!window.JOBP_FORCE || !(window.LUNA && LUNA.quality && LUNA.quality() < 1)); } // the lowest quality tier keeps the drawn figures (JOBP_FORCE: the tests, which run at that tier)
   function load(sex, cb) {
     var S = ST[sex] || (ST[sex] = { st: 'idle', cbs: [] }); if (S.st === 'ok' || S.st === 'fail') return cb(S);
     S.cbs.push(cb); if (S.st === 'loading') return; S.st = 'loading'; log('load ' + sex);
     function done(err, gltf) { if (err) { S.st = 'fail'; S.why = String(err && err.message || err); log('fail ' + sex + ' ' + S.why); } else { try { S.prep = prepModel(gltf, sex); S.st = 'ok'; log('ok ' + sex); } catch (e) { S.st = 'fail'; S.why = String(e && e.message || e); log('refused ' + sex + ' ' + S.why); } }
       var L = S.cbs; S.cbs = []; L.forEach(function (f) { try { f(S); } catch (e) { if (window.ISLE_TEST) throw e; } }); }
-    try {
-      fetch(FILES[sex]).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(function (buf) {
-        if (buf.byteLength > BUDGET.bytes) throw new Error('model file too large (' + buf.byteLength + ' bytes)');
-        var dv = new DataView(buf); if (buf.byteLength < 20 || dv.getUint32(0, true) !== 0x46546C67 || dv.getUint32(4, true) !== 2) throw new Error('not a glTF 2 binary file');
-        if (dv.getUint32(8, true) !== buf.byteLength) throw new Error('incomplete file');
-        new THREE.GLTFLoader().parse(buf, '', function (g) { done(null, g); }, function (e) { done(e || new Error('parse')); });
-      }).catch(function (e) { done(e); });
-    } catch (e) { done(e); }
+    var tm = setTimeout(function () { done(new Error('timed out')); done = function () {}; }, 120000);
+    function got() { clearTimeout(tm); if (this && this.parentNode) this.parentNode.removeChild(this); try { var b64 = window.JOBP_GLB && JOBP_GLB[sex]; if (!b64) throw new Error('the model file brought no model'); if (b64.length * 0.75 > BUDGET.bytes) throw new Error('model file too large');
+      var bin = atob(b64), n = bin.length, u8 = new Uint8Array(n); for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i); JOBP_GLB[sex] = null; var buf = u8.buffer;
+      var dv = new DataView(buf); if (n < 20 || dv.getUint32(0, true) !== 0x46546C67 || dv.getUint32(4, true) !== 2) throw new Error('not a glTF 2 binary file');
+      if (dv.getUint32(8, true) !== n) throw new Error('incomplete file');
+      new THREE.GLTFLoader().parse(buf, '', function (g) { done(null, g); }, function (e) { done(e || new Error('parse')); }); } catch (e) { done(e); } }
+    try { var s = document.createElement('script'); s.src = FILES[sex]; s.async = true; s.onload = got; s.onerror = function () { clearTimeout(tm); done(new Error('could not load ' + FILES[sex])); }; document.head.appendChild(s); } catch (e) { clearTimeout(tm); done(e); }
   }
 
   /* ---------- materials ---------- */
@@ -317,7 +317,7 @@ var JOBP = (function () {
   /* ---------- the figures: a drawn worker becomes a realistic one once the model is in ---------- */
   function realize(A, opt) {
     var sex = opt.real === 'f' ? 'f' : 'm', R = A.real = { sex: sex, on: false, why: '' };
-    if (!canLoad()) { R.why = location.protocol === 'file:' ? 'file page' : 'off'; return; }
+    if (!canLoad()) { R.why = 'off'; return; }
     R.opt = opt; load(sex, function (S) { if (S.st !== 'ok') { R.why = S.why || 'failed'; return; } if (shown(A.root)) dressUp(A); else R.pending = true; });
   }
   /* a figure is dressed when the model is in and the figure is in the drawn scene; one put away or hidden meanwhile (a city's old practice
