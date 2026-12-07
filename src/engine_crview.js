@@ -97,5 +97,8 @@ function CRView(host, o) {
   window.addEventListener('resize', function () { dirty = true; });
 }
 CRView.all = []; CRView.theme = 'light';
+/* (v94) the guide behind the game: while the game covers the page — open, or being built behind the loader at the start — a guide does not build
+   its 3D views; it builds them when it is shown (Menu.show → revive3d), as when it comes back after giving its views up */
+CRView.covered = function () { var B = window.__boot; return !!((document.body && document.body.classList.contains('isle-open')) || (B && B.game && !B.gone && !B.guide)); };
 CRView.setTheme = function (t) { CRView.theme = t === 'dark' ? 'dark' : 'light'; CRView.all.forEach(function (v) { try { v.setTheme(CRView.theme); } catch (e) {} }); };
 
