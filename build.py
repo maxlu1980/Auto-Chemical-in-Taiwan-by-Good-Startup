@@ -124,13 +124,15 @@ def build(docs_dir, out_dir):
     # (v95) the people of the jobsites: each binary glTF of tools/chars/ as a script beside the page (base64), the same for the site, the test
     # pages and the artifact (a host that serves no .glb serves a script); a stale or missing one is written again
     tc = os.path.join(ROOT, 'tools', 'chars')
-    for k in ('m', 'f'):
-        g = os.path.join(tc, 'worker_%s.glb' % k)
+    WHO = {'worker_m': ('m', 'the man of the training grounds'), 'worker_f': ('f', 'the woman of the training grounds'), 'max_warm': ('max_warm', 'Max in warm weather (v97)'),
+           'max_cool': ('max_cool', 'Max in cool weather (v97)'), 'ol_casual': ('ol_casual', 'the account manager, casual (v97)'), 'ol_day': ('ol_day', 'the account manager, by day (v97)')}
+    for name, (k, what) in WHO.items():
+        g = os.path.join(tc, name + '.glb')
         if not os.path.exists(g): continue
-        js = ('/* (v95) the %s of the training grounds: tools/chars/worker_%s.glb (built from CC0 data, see tools/chars/README.md) in base64, for src/jobsite_people.js */\n'
-              'window.JOBP_GLB = window.JOBP_GLB || {}; JOBP_GLB.%s = "%s";\n') % ('man' if k == 'm' else 'woman', k, k, base64.b64encode(open(g, 'rb').read()).decode('ascii'))
+        js = ('/* (v95) the body of %s: tools/chars/%s.glb (built from CC0 data, see tools/chars/README.md) in base64, for src/jobsite_people.js */\n'
+              'window.JOBP_GLB = window.JOBP_GLB || {}; JOBP_GLB.%s = "%s";\n') % (what, name, k, base64.b64encode(open(g, 'rb').read()).decode('ascii'))
         for d in (os.path.join(docs_dir, 'chars'), os.path.join(out_dir, 'chars')):
-            os.makedirs(d, exist_ok=True); p = os.path.join(d, 'worker_%s.js' % k)
+            os.makedirs(d, exist_ok=True); p = os.path.join(d, name + '.js')
             if not os.path.exists(p) or read(p) != js: open(p, 'w', encoding='utf-8').write(js)
     print('build: guide.html %.2f MB, guide.min.html %.2f MB, docs/index.html %.2f MB' % (len(full.encode('utf-8')) / 1e6, len(mini.encode('utf-8')) / 1e6, os.path.getsize(os.path.join(docs_dir, 'index.html')) / 1e6))
 

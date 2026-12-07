@@ -41,6 +41,7 @@
 | [MPFB2](https://github.com/makehumancommunity/mpfb2) 2.0.18（commit `d9648f3`）的資料：人體基底網格、體型目標、骨架與蒙皮權重 | 素材 CC0 1.0（程式碼為 GPLv3，未使用、未執行） | 訓練場施工人員與主任講師的人體（`docs/chars/worker_m.glb`、`worker_f.glb`） |
 | [MakeHuman](https://github.com/makehumancommunity/makehuman)（commit `a8bc2d5`）的眼球資料；MakeHuman「system assets」素材包：皮膚（young／middleage asian male／female 兩者混合為約 35 歲）、頭髮 short02／ponytail01、眉毛 eyebrow001／006、睫毛 eyelashes01／02、衣服 male_casualsuit06／female_casualsuit01、鞋 shoes04／shoes02 | CC0 1.0（素材檔頭載明 2020-09 釋出為 CC0） | 同上；衣物在頁面中改為工作服的顏色，並加上長袖、反光背心與安全帽（`src/jobsite_people.js`）。貼圖上的標誌與文字已依業主的建置規格塗除 |
 | [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu/)（BVH 版，B. Hahne 轉檔）：07_11、08_06（走）、16_46（跑） | 研究與商業皆可免費使用；The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. | 走路與跑步的循環（`src/data_motion.js`） |
+| MakeHuman「system assets」素材包（同上，CC0 1.0）：衣物 male_casualsuit05、male_casualsuit06、female_casualsuit01、female_elegantsuit01，鞋 shoes05，皮膚 young asian male／female（v97，重新上色、標誌塗除，見 `tools/chars/stylize_assets.py`） | CC0 1.0 | Max 與軟體公司的業務的身體與衣物（頭部、頭髮、眼鏡與配件為本站程式雕塑的原創造型） |
 | 建置流程 | 業主自有的人物建置工具（私人專案）；本倉庫只收錄規格與成品，見 `tools/chars/README.md` | — |
 
 ## 地名與品牌

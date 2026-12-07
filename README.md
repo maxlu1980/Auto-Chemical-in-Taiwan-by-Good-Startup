@@ -24,7 +24,7 @@
 ├── docs/                 GitHub Pages 站台（建置產物，請勿手動編輯）
 │   ├── index.html        整個網站
 │   ├── audio/            開場與標題音樂的管弦樂錄音（MP3）
-│   ├── chars/            訓練場施工人員的寫實人物模型（base64 腳本檔，由 build.py 產生；v95–v96，見 tools/chars/）
+│   ├── chars/            人物模型（base64 腳本檔，由 build.py 產生）：訓練場施工人員（v95–v96）、Max 與軟體公司的業務的身體（v97），見 tools/chars/
 │   └── docgen/           文件產生器的程式庫與字型（docx、pdfmake、Noto Sans CJK 子集）
 ├── src/                  原始碼：_pre.html／_boot.html／_post.html 為頁面骨架，_order.txt 為模組順序，其餘為模組
 │   ├── css_extra_add.css, css_final.css   附加樣式表（依序接在頁面樣式之後）
@@ -35,10 +35,11 @@
 │   ├── tw_*.js           台灣：地形、天空、城市、高鐵站、關卡、開場影片與音樂
 │   ├── island_*.js       AUTO 台灣島的遊戲邏輯（同一閉包，後面的模組以重新指派包裝前面的函式）
 │   ├── luna.js, max*.js, dogs.js          角色
-│   ├── jobsite_people.js, data_motion.js, vendor_gltf.js   訓練場的寫實人物：載入、工地衣著、骨架驅動與動作捕捉步態（v95）
+│   ├── jobsite_people.js, data_motion.js, vendor_gltf.js   人物模型：載入、衣著、骨架驅動、動作捕捉步態（v95）；坐姿、揮手、撐傘、轉頭（v97）
+│   ├── people_style.js   Max 與軟體公司的業務：程式雕塑的頭部、頭髮、眼鏡與配件（v97）
 │   └── bvh.js            three-mesh-bvh（MIT）
 ├── vendor/three.min.js   three.js r147（測試版頁面內嵌用；正式站由 jsDelivr 載入）
-├── tools/chars/          寫實人物模型（glb）與其建置規格、檢查值、來源
+├── tools/chars/          人物模型（glb）與其建置規格、檢查值、來源；衣物重新上色的程式 stylize_assets.py（v97）
 ├── music/                開場音樂的取樣分析、取樣器、音樂廳與編曲算繪腳本（見 music/README.md）
 ├── tests/                Playwright 自動測試與測試計畫
 ├── build.py              建置腳本
