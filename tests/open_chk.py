@@ -12,7 +12,7 @@ def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 EV = "(c) => { try { return ISLE_x.ev(c); } catch (e) { return 'ERR ' + e; } }"
 ST = """() => { const T0 = document.getElementById('isTitle'), B = document.getElementById('acBoot'), O = document.getElementById('isOp'), r = document.getElementById('isle'), w = document.getElementById('isFlyW');
   return { boot: !!(B && !B.hidden && parseFloat(getComputedStyle(B).opacity) > 0.02), title: !!(T0 && !T0.hidden), op: ISLE_x.op.state().on, mid: ISLE_x.op.state().mid, tour: ISLE_x.tour(), cine: !!(r && r.classList.contains('is-cine')), flying: !!(r && r.classList.contains('is-flying')), white: O ? O.classList.contains('is-white') : null, flyW: w ? +w.style.opacity : null, flyWvis: w ? getComputedStyle(w).visibility : null,
-    opT: (() => { const F = window.CINE && CINE.F && CINE.F(); return F ? [+(F.t || 0).toFixed(2), F.T] : null; })(), open: document.body.classList.contains('isle-open'), menu: !document.getElementById('pmenuPanel').hidden, hash: location.hash, seen: (() => { try { return sessionStorage.getItem('isle-tour'); } catch (e) { return 'x'; } })() }; }"""
+    opT: (() => { const F = window.CINE && CINE.F && CINE.F(); return F ? [+(F.t || 0).toFixed(2), F.T] : null; })(), open: document.body.classList.contains('isle-open'), menu: !document.getElementById('pmenuPanel').hidden || !!(window.EVO && EVO.isOpen()), hash: location.hash, seen: (() => { try { return sessionStorage.getItem('isle-tour'); } catch (e) { return 'x'; } })() }; }"""
 async def shot(pg, name):
     if not SHOTS: return
     try: await pg.screenshot(path=OUT + '/' + name + '.png', timeout=170000)
@@ -49,10 +49,10 @@ async def main():
             need(lb['inCard'] and lb['w'] >= lb['cardW'] * 0.8 and lb['h'] >= 48 and lb['logo'] and all(lb['ends']), 'loader: the technical-data button is on the card, nearly as wide as it; the logo is set; the journey has its two ends', lb)
             await shot(pg2, 'loader_' + DEV); await pg2.evaluate("() => document.querySelector('#acBoot .acb-btn').click()"); t0 = time.time(); s = None
             while time.time() - t0 < 60:   # the stage in progress finishes first, then the loader fades
-                s = await pg2.evaluate("() => { const B = document.getElementById('acBoot'); return { boot: !!(B && !B.hidden && parseFloat(getComputedStyle(B).opacity) > 0.02), open: document.body.classList.contains('isle-open'), menu: !document.getElementById('pmenuPanel').hidden, hash: location.hash, intro: ISLE_x.intro() }; }")
+                s = await pg2.evaluate("() => { const B = document.getElementById('acBoot'); return { boot: !!(B && !B.hidden && parseFloat(getComputedStyle(B).opacity) > 0.02), open: document.body.classList.contains('isle-open'), menu: !document.getElementById('pmenuPanel').hidden || !!(window.EVO && EVO.isOpen()), hash: location.hash, intro: ISLE_x.intro() }; }")
                 if not s['boot'] and s['menu']: break
                 await pg2.wait_for_timeout(500)
-            need(not s['boot'] and not s['open'] and s['menu'] and '/island' not in s['hash'], 'loader: its button opens the guide (the loader gone, no game on top, the list of products out)', s); await shot(pg2, 'loader_guide_' + DEV); await pg2.close()
+            need(not s['boot'] and not s['open'] and s['menu'] and '/island' not in s['hash'], 'loader: its button opens the guide (the loader gone, no game on top, the finder out — v99; the list of products before)', s); await shot(pg2, 'loader_guide_' + DEV); await pg2.close()
         await pg.goto("file://" + D + "/" + FILE + "#/island", wait_until="commit", timeout=240000); await ready(pg, True)
         if 'boot' in PARTS:
             s = await pg.evaluate(ST); need(s['title'] and not s['op'] and not s['cine'] and not s['boot'], 'after loading: the title at Okachimachi, no film', s)
@@ -66,8 +66,8 @@ async def main():
             for _ in range(40):   # the list opens half a second after the game closes: under software rendering a frame in hand can hold the timer back
                 if s['menu']: break
                 await pg.wait_for_timeout(500); s = await pg.evaluate(ST)
-            need(not s['open'] and s['menu'] and '/island' not in s['hash'], 'title: the button opens the guide with the list of products out', {k: s[k] for k in ('open', 'menu', 'hash')}); await shot(pg, 'tech_' + DEV)
-            await pg.evaluate("() => Menu.open(false)"); await pg.goto("about:blank"); await pg.goto("file://" + D + "/" + FILE + "#/island", wait_until="commit", timeout=240000); await ready(pg, True)
+            need(not s['open'] and s['menu'] and '/island' not in s['hash'], 'title: the button opens the guide with the finder out (v99; the list of products before)', {k: s[k] for k in ('open', 'menu', 'hash')}); await shot(pg, 'tech_' + DEV)
+            await pg.evaluate("() => { Menu.open(false); if (window.EVO) EVO.close(); }"); await pg.goto("about:blank"); await pg.goto("file://" + D + "/" + FILE + "#/island", wait_until="commit", timeout=240000); await ready(pg, True)
         if 'fly' in PARTS or 'skip' in PARTS:
             ft = json.loads(await pg.evaluate("() => JSON.stringify(ISLE_x.flyFT())")); # (v88) stepped and read in the same turn: a frame of the page's own between the two could carry the flight past the dive (a quarter of a second away) before it was read
             rs = await pg.evaluate("(t) => { const r = ISLE_x.flySeek(t); return { r: r, s: (" + ST + ")() }; }", ft['tpe'] - 0.25); r = rs['r']; s = rs['s']
