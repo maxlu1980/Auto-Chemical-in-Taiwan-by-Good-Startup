@@ -1,9 +1,9 @@
-# (v95) the people of the jobsites: at the Taipei training ground the four practice sites' workers (a man at UREAX-HG and at the sealant site, a
-# woman at PROTECT ONE and at the adhesive site) are the realistic people (chars/worker_m.glb, worker_f.glb) — the drawn figure hidden, the
-# model's height (1.71 / 1.58 m), the soles on the ground, nothing non-finite, the jobsite's clothes on (long sleeves, the vest, the hard hat
-# over the hidden hair); walking with the captured gait: the feet planted in turn, the
-# legs reaching, the soles on the ground; and a page opened from a file keeps the drawn figures. The models are files beside the page, so this
-# check runs over http: start `python3 -m http.server 8766` in the repository first.
+# (v95, v96) the people of the jobsites: at the Taipei training ground the four practice sites' workers (a man at UREAX-HG and at the sealant
+# site, a woman at PROTECT ONE and at the adhesive site) are the realistic people (chars/worker_m.js, worker_f.js) — the drawn figure hidden,
+# the model's height (1.71 / 1.58 m), the soles on the ground, nothing non-finite, the jobsite's clothes on (long sleeves, the vest, the hard
+# hat over the hidden hair); walking with the captured gait: the feet planted in turn, the legs reaching, the soles on the ground. Then (v96)
+# a page opened from a file brings them too; a model file that cannot be loaded, and the lowest quality tier, keep the drawn figures.
+# Over http first: start `python3 -m http.server 8766` in the repository.
 #   BASEURL=http://127.0.0.1:8766/ python3 tests/people_chk.py <out dir> [desk|mobile]      SHOTS=1 for pictures
 import asyncio, sys, json, time, os
 from playwright.async_api import async_playwright
@@ -67,13 +67,26 @@ async def main():
         need(W['miss'] < 0.03 and all(abs(x) < 0.03 for x in lows) and abs(W['after']) < 0.02, 'walking: the legs reach their feet (miss %.3f m) and the lower sole stays on the ground; standing again afterwards' % W['miss'], {'low': lows, 'after': W['after']})
         need(not errs, 'no page errors', errs[:3])
         await ctx.close()
-        # a page opened from a file: no download, the drawn figures stay
-        ctx = await b.new_context(viewport={"width": VP[0], "height": VP[1]}); pg = await ctx.new_page(); errs = []
-        pg.on("pageerror", lambda e: errs.append(str(e)[:300])); pg.on("console", lambda m: errs.append("console.error: " + m.text[:200]) if m.type == "error" and "ERR_" not in m.text else None)
-        await pg.add_init_script(INIT); await pg.goto("file://" + D + "/" + FILE + "#/island", wait_until="commit", timeout=240000); await ready(pg)
-        await pg.evaluate(EV, TAIPEI); await pg.wait_for_timeout(3000)
-        F = json.loads(await pg.evaluate(EV, "JSON.stringify(TRS.sites.map(function (s) { return [!!(s.A.real && s.A.real.on), s.A.real && s.A.real.why, s.A.body.visible]; }).concat([JOBP.state()]))"))
-        need(all(not x[0] and x[1] == 'file page' and x[2] for x in F[:-1]) and F[-1] == {} and not errs, 'a page opened from a file: nothing is fetched, the drawn figures stay, no errors', F)
-        await ctx.close(); await b.close()
+        SITES = "JSON.stringify(TRS.sites.map(function (s) { return [s.cat, !!(s.A.real && s.A.real.on), s.A.real && s.A.real.why, s.A.body.visible]; }).concat([JOBP.state(), LUNA.quality()]))"
+        async def other(url, init, route=None, wait=60):
+            ctx = await b.new_context(viewport={"width": VP[0], "height": VP[1]}); pg = await ctx.new_page(); errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:300])); pg.on("console", lambda m: errs.append("console.error: " + m.text[:200]) if m.type == "error" and "ERR_" not in m.text else None)
+            if route: await pg.route(route, lambda r: r.abort())
+            await pg.add_init_script(init); await pg.goto(url, wait_until="commit", timeout=240000); await ready(pg)
+            await pg.evaluate(EV, TAIPEI); F = None
+            for _ in range(wait):
+                await pg.wait_for_timeout(1000); F = json.loads(await pg.evaluate(EV, SITES))
+                if all(x[1] or x[2] for x in F[:-2]): break
+            await ctx.close(); return F, errs
+        # a page opened from a file: the model files are scripts beside it, so the people come too
+        F, errs = await other("file://" + D + "/" + FILE + "#/island", INIT)
+        need(all(x[1] and not x[3] for x in F[:-2]) and not errs, 'a page opened from a file: the four workers are the realistic people, no errors', F[:-2] + [errs[:2]])
+        # a model file that cannot be loaded: those figures stay drawn, the others are unaffected
+        F, errs = await other(BASE + FILE + "#/island", INIT, route="**/chars/worker_f.js")
+        need(all((x[1] and not x[3]) if SEX[x[0]] == 'm' else (not x[1] and 'could not load' in (x[2] or '') and x[3]) for x in F[:-2]) and not errs, 'the woman\'s model file cannot be loaded: those two stay drawn, the men are realistic, no errors', F[:-2] + [errs[:2]])
+        # the lowest quality tier (software drawing here, without JOBP_FORCE): nothing is loaded, the drawn figures stay
+        F, errs = await other(BASE + FILE + "#/island", INIT.replace(" window.JOBP_FORCE = true;", ""), wait=6)
+        need(F[-1] < 1 and all(not x[1] and x[2] == 'off' and x[3] for x in F[:-2]) and F[-2] == {} and not errs, 'the lowest quality tier (%s): nothing loaded, the drawn figures stay, no errors' % F[-1], F)
+        await b.close()
     log('RESULT', 'PASS' if not bad else 'FAIL', bad)
 asyncio.run(main())
