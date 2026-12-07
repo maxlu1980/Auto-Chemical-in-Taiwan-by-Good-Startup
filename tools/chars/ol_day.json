@@ -1,0 +1,66 @@
+{
+ "name": "the account manager (body; day: black dress)",
+ "height_m": 1.6,
+ "rig": "game_engine",
+ "macro": {
+  "gender": 0.0,
+  "age": 0.52,
+  "muscle": 0.42,
+  "weight": 0.44,
+  "height": 0.48,
+  "proportions": 0.75,
+  "cupsize": 0.45,
+  "firmness": 0.6,
+  "race": {
+   "asian": 1.0,
+   "caucasian": 0.0,
+   "african": 0.0
+  }
+ },
+ "details": [
+  [
+   "neck/neck-scale-horiz-incr",
+   0.15
+  ],
+  [
+   "neck/neck-scale-depth-incr",
+   0.1
+  ]
+ ],
+ "skin": {
+  "mhmat": "custom/skins/ol_skin/ol_skin.mhmat",
+  "tex": 128,
+  "roughness": 0.6
+ },
+ "proxies": [
+  {
+   "name": "outfit",
+   "mhclo": "clothes/female_elegantsuit01/female_elegantsuit01.mhclo",
+   "texture": "custom/clothes/ol_day.png",
+   "tex": 1024,
+   "roughness": 0.85,
+   "normal_ops": [
+    {
+     "fill": [
+      0.83,
+      0.955,
+      1.0,
+      1.0
+     ],
+     "rgb": [
+      0.5,
+      0.5,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shoes",
+   "mhclo": "clothes/shoes05/shoes05.mhclo",
+   "texture": "custom/clothes/shoes_ol.png",
+   "tex": 512,
+   "roughness": 0.55
+  }
+ ]
+}

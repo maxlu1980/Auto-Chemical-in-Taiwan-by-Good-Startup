@@ -27,3 +27,23 @@
 | `tools/chars/worker_f.glb` | `940d06c5eee8e7c67541dfe6d7264769b29076dbb76bc09c204849f9b353380c` |
 | 混合皮膚 `asian_male_35_diffuse.png`（建置時的中間檔，未收錄） | `420c737c95f39a6ea10a6f42b5abfb0720f2f5ecf0040931720eb65534674c37` |
 | 混合皮膚 `asian_female_35_diffuse.png`（同上） | `5576f670b3a2d4aaf5ffbd70d51e2765f4a52076cedf9658660200816ade1b3f` |
+
+## Max 與軟體公司的業務（v97）
+
+依業主提供的造型參考（立體卡通風）製作，用於 Max 出現的四處（各城訓練中心門口、台中的櫃台、酒吧吧台、雨中撐傘）與業務出現的兩處（大安森林公園的長椅、台北車站南側的草地）。
+
+- 身體與衣物：同一套建置流程，只建身體、衣物與鞋（不含寫實的頭部、頭髮、眉毛、睫毛與眼睛），規格 `max_warm.json`、`max_cool.json`、`ol_casual.json`、`ol_day.json`。Max 1.72 m、業務 1.60 m。
+  - `max_warm.glb`：深炭灰短袖 T 恤、黑色長褲、白球鞋（male_casualsuit06、shoes05 重新上色，標誌塗除）
+  - `max_cool.glb`：橄欖綠外套、黑襯衫、深色長褲、白球鞋（male_casualsuit05、shoes05 重新上色）
+  - `ol_casual.glb`：黑色上衣、深藍牛仔褲、白球鞋（female_casualsuit01、shoes05 重新上色，標誌塗除）
+  - `ol_day.glb`：黑色洋裝、白球鞋（female_elegantsuit01、shoes05 重新上色）
+- 貼圖：`stylize_assets.py`（本站原創程式，`python3 -I stylize_assets.py <素材包> <makehuman data> <mpfb data>`）把素材包的衣物與鞋重新上色、塗除標誌，並產生平滑的皮膚貼圖；網頁中皮膚改為單一膚色。
+- 頭部、頭髮、眼鏡、手錶、外套的帽子、吧台圍裙、開襟衫、斜背包與咖啡杯：`src/people_style.js` 以程式雕塑，執行時接在骨架上，不使用外部模型。
+- 動作：同 `src/jobsite_people.js`，另加坐在長椅上（喝咖啡）、坐在草地上、揮手、撐傘與轉頭。
+
+| 檔案 | SHA-256 |
+|---|---|
+| `tools/chars/max_warm.glb` | `92bc2d42efca8ac9261776a8a543bbcd1547c8ec9c530d8ac4a9c8ddc108174d` |
+| `tools/chars/max_cool.glb` | `9394709882d0f9eed48ea41ebabc5972c8baa361a37e63cf141f1f4b40044be0` |
+| `tools/chars/ol_casual.glb` | `5b07b1ae07e22e76461410a5019dcd9fa9e91005b79521010ca8f9d16731e443` |
+| `tools/chars/ol_day.glb` | `741e50bf5cc4e41e85855b4e89dc05b808cb80a3985fd608e7c8b743736d1348` |

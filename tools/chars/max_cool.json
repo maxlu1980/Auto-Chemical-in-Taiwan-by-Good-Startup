@@ -1,0 +1,66 @@
+{
+ "name": "Max (body; cool weather: jacket over a black shirt)",
+ "height_m": 1.72,
+ "rig": "game_engine",
+ "macro": {
+  "gender": 1.0,
+  "age": 0.55,
+  "muscle": 0.5,
+  "weight": 0.56,
+  "height": 0.5,
+  "proportions": 0.55,
+  "cupsize": 0.5,
+  "firmness": 0.5,
+  "race": {
+   "asian": 1.0,
+   "caucasian": 0.0,
+   "african": 0.0
+  }
+ },
+ "details": [
+  [
+   "neck/neck-scale-horiz-incr",
+   0.15
+  ],
+  [
+   "neck/neck-scale-depth-incr",
+   0.1
+  ]
+ ],
+ "skin": {
+  "mhmat": "custom/skins/max_skin/max_skin.mhmat",
+  "tex": 128,
+  "roughness": 0.6
+ },
+ "proxies": [
+  {
+   "name": "outfit",
+   "mhclo": "clothes/male_casualsuit05/male_casualsuit05.mhclo",
+   "texture": "custom/clothes/max_cool.png",
+   "tex": 1024,
+   "roughness": 0.85,
+   "normal_ops": [
+    {
+     "fill": [
+      0.83,
+      0.955,
+      1.0,
+      1.0
+     ],
+     "rgb": [
+      0.5,
+      0.5,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shoes",
+   "mhclo": "clothes/shoes05/shoes05.mhclo",
+   "texture": "custom/clothes/shoes_max.png",
+   "tex": 512,
+   "roughness": 0.55
+  }
+ ]
+}

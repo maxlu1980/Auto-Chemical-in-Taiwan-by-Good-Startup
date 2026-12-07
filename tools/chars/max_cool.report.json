@@ -1,0 +1,102 @@
+{
+ "character": "Max (body; cool weather: jacket over a black shirt)",
+ "height_m": 1.72,
+ "scale_from_source_units": 0.105802,
+ "bones": 53,
+ "meshes": {
+  "body": {
+   "vertices": 8449,
+   "triangles": 15492,
+   "unweighted_vertices": 0
+  },
+  "outfit": {
+   "vertices": 3871,
+   "triangles": 5996,
+   "unweighted_vertices": 0
+  },
+  "shoes": {
+   "vertices": 1744,
+   "triangles": 3064,
+   "unweighted_vertices": 0
+  }
+ },
+ "triangles_total": 24552,
+ "vertices_total": 14064,
+ "textures": [
+  {
+   "file": "max_skin_diffuse.png",
+   "px": [
+    128,
+    128
+   ],
+   "bytes": 1236,
+   "ops": 0
+  },
+  {
+   "file": "max_cool.png",
+   "px": [
+    1024,
+    1024
+   ],
+   "bytes": 35756,
+   "ops": 0
+  },
+  {
+   "file": "shoes_max.png",
+   "px": [
+    512,
+    512
+   ],
+   "bytes": 33448,
+   "ops": 0
+  }
+ ],
+ "quantized": true,
+ "tex_max": 1024,
+ "glb_bytes": 628056,
+ "targets_applied": [
+  [
+   "macrodetails/asian-male-young",
+   0.8931
+  ],
+  [
+   "macrodetails/asian-male-old",
+   0.0971
+  ],
+  [
+   "macrodetails/universal-male-young-averagemuscle-averageweight",
+   0.7879
+  ],
+  [
+   "macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions",
+   0.0772
+  ],
+  [
+   "macrodetails/universal-male-young-averagemuscle-maxweight",
+   0.1051
+  ],
+  [
+   "macrodetails/proportions/male-young-averagemuscle-maxweight-idealproportions",
+   0.0103
+  ],
+  [
+   "macrodetails/universal-male-old-averagemuscle-averageweight",
+   0.0857
+  ],
+  [
+   "macrodetails/universal-male-old-averagemuscle-maxweight",
+   0.0114
+  ],
+  [
+   "neck/neck-scale-horiz-incr",
+   0.15
+  ],
+  [
+   "neck/neck-scale-depth-incr",
+   0.1
+  ]
+ ],
+ "notes": [
+  "body faces hidden under proxies: 5632 of 13378"
+ ]
+}

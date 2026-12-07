@@ -1,0 +1,142 @@
+{
+ "character": "the account manager (body; day: black dress)",
+ "height_m": 1.6,
+ "scale_from_source_units": 0.107063,
+ "bones": 53,
+ "meshes": {
+  "body": {
+   "vertices": 9214,
+   "triangles": 16846,
+   "unweighted_vertices": 0
+  },
+  "outfit": {
+   "vertices": 2446,
+   "triangles": 4192,
+   "unweighted_vertices": 0
+  },
+  "shoes": {
+   "vertices": 1744,
+   "triangles": 3064,
+   "unweighted_vertices": 0
+  }
+ },
+ "triangles_total": 24102,
+ "vertices_total": 13404,
+ "textures": [
+  {
+   "file": "ol_skin_diffuse.png",
+   "px": [
+    128,
+    128
+   ],
+   "bytes": 1134,
+   "ops": 0
+  },
+  {
+   "file": "ol_day.png",
+   "px": [
+    1024,
+    1024
+   ],
+   "bytes": 18314,
+   "ops": 0
+  },
+  {
+   "file": "shoes_ol.png",
+   "px": [
+    512,
+    512
+   ],
+   "bytes": 33294,
+   "ops": 0
+  }
+ ],
+ "quantized": true,
+ "tex_max": 1024,
+ "glb_bytes": 589236,
+ "targets_applied": [
+  [
+   "macrodetails/asian-female-young",
+   0.9514
+  ],
+  [
+   "macrodetails/asian-female-old",
+   0.0388
+  ],
+  [
+   "macrodetails/universal-female-young-minmuscle-minweight",
+   0.0175
+  ],
+  [
+   "macrodetails/universal-female-young-minmuscle-averageweight",
+   0.1316
+  ],
+  [
+   "macrodetails/proportions/female-young-minmuscle-averageweight-idealproportions",
+   0.0645
+  ],
+  [
+   "breast/female-young-minmuscle-averageweight-mincup-averagefirmness",
+   0.0104
+  ],
+  [
+   "breast/female-young-minmuscle-averageweight-averagecup-maxfirmness",
+   0.0233
+  ],
+  [
+   "macrodetails/universal-female-young-averagemuscle-minweight",
+   0.0943
+  ],
+  [
+   "macrodetails/proportions/female-young-averagemuscle-minweight-idealproportions",
+   0.0462
+  ],
+  [
+   "breast/female-young-averagemuscle-minweight-averagecup-maxfirmness",
+   0.0167
+  ],
+  [
+   "macrodetails/universal-female-young-averagemuscle-averageweight",
+   0.7079
+  ],
+  [
+   "macrodetails/height/female-young-averagemuscle-averageweight-minheight",
+   0.0142
+  ],
+  [
+   "macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions",
+   0.347
+  ],
+  [
+   "breast/female-young-averagemuscle-averageweight-mincup-averagefirmness",
+   0.0558
+  ],
+  [
+   "breast/female-young-averagemuscle-averageweight-mincup-maxfirmness",
+   0.0136
+  ],
+  [
+   "breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness",
+   0.1253
+  ],
+  [
+   "macrodetails/universal-female-old-averagemuscle-averageweight",
+   0.0289
+  ],
+  [
+   "macrodetails/proportions/female-old-averagemuscle-averageweight-idealproportions",
+   0.0142
+  ],
+  [
+   "neck/neck-scale-horiz-incr",
+   0.15
+  ],
+  [
+   "neck/neck-scale-depth-incr",
+   0.1
+  ]
+ ],
+ "notes": [
+  "body faces hidden under proxies: 4955 of 13378"
+ ]
+}
