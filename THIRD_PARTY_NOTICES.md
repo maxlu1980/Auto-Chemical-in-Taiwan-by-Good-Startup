@@ -10,6 +10,7 @@
 | [pdfmake](http://pdfmake.org/) | 0.3.11 | MIT — Copyright (c) 2014 Bartek Pampuch | `docs/docgen/pdfmake.min.js`（PDF 輸出） |
 | [Noto Sans CJK](https://github.com/notofonts/noto-cjk) TC / JP, Regular & Bold（子集） | — | SIL Open Font License 1.1 — Copyright 2014-2021 Adobe | `docs/docgen/fonts/`（PDF 內嵌字型；授權全文見該資料夾的 `OFL.txt`） |
 | [Google Fonts](https://fonts.google.com/)：Barlow、Oswald、Noto Sans TC、Noto Sans JP | — | SIL Open Font License 1.1 | 由 Google Fonts 載入，未隨倉庫散布 |
+| three.js r147 add-ons：GLTFLoader、SkeletonUtils | r147 | MIT — Copyright © 2010-2022 Three.js Authors | `src/vendor_gltf.js`（v95，訓練場人物模型的載入與複製；未修改） |
 | [terser](https://terser.org/) | 5.x | BSD-2-Clause | 建置工具，不含於產物 |
 | [Playwright](https://playwright.dev/) | 1.x | Apache-2.0 | 自動測試，不含於產物 |
 
@@ -32,6 +33,15 @@
 | 車站廣播 | 廣播詞依一般車站廣播的形式由本專案撰寫，提示音與發車旋律為本專案原創；御徒町站的日語與英語廣播為預錄（VOICEVOX、Kokoro-82M，見上列），不使用裝置的語音；高鐵四站的語音為使用者裝置的內建語音（Web Speech API）；未使用、也未模仿鐵路業者的錄音、播音員的聲音或發車音樂 | JR 御徒町站與高鐵四站的進站、上車、發車與宣導廣播（`src/island_av.js`） |
 | 御徒町路口的音響信號（カッコー／カカッコー） | 依一段公開影片錄音逐音量測的參數（音高、長度、間隔、音量差）以 Web Audio 即時合成；錄音本身未使用、未收錄，其著作權屬原權利人 | `src/tw_tokyo_c.js` |
 | 其他音效與配樂 | 本專案自行合成（Web Audio） | 環境音、工具音、介面音 |
+
+## 人物模型與動作（v95）
+
+| 來源 | 條款 | 用途 |
+|---|---|---|
+| [MPFB2](https://github.com/makehumancommunity/mpfb2) 2.0.18（commit `d9648f3`）的資料：人體基底網格、體型目標、骨架與蒙皮權重 | 素材 CC0 1.0（程式碼為 GPLv3，未使用、未執行） | 訓練場施工人員與主任講師的人體（`docs/chars/worker_m.glb`、`worker_f.glb`） |
+| [MakeHuman](https://github.com/makehumancommunity/makehuman)（commit `a8bc2d5`）的眼球資料；MakeHuman「system assets」素材包：皮膚（young／middleage asian male／female 兩者混合為約 35 歲）、頭髮 short02／ponytail01、眉毛 eyebrow001／006、睫毛 eyelashes01／02、衣服 male_casualsuit06／female_casualsuit01、鞋 shoes04／shoes02 | CC0 1.0（素材檔頭載明 2020-09 釋出為 CC0） | 同上；衣物在頁面中改為工作服的顏色，並加上長袖、反光背心與安全帽（`src/jobsite_people.js`）。貼圖上的標誌與文字已依業主的建置規格塗除 |
+| [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu/)（BVH 版，B. Hahne 轉檔）：07_11、08_06（走）、16_46（跑） | 研究與商業皆可免費使用；The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. | 走路與跑步的循環（`src/data_motion.js`） |
+| 建置流程 | 業主自有的人物建置工具（私人專案）；本倉庫只收錄規格與成品，見 `tools/chars/README.md` | — |
 
 ## 地名與品牌
 
