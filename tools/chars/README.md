@@ -1,0 +1,29 @@
+# 訓練場的人物模型（v95）
+
+`docs/chars/worker_m.glb`（男性，1.71 m）與 `docs/chars/worker_f.glb`（女性，1.58 m）：訓練場示範工地的施工人員與各城主任講師所用的寫實人物，35 歲的日本成人，原創、參數化的臉與身形。網頁在需要時才從 `chars/` 載入（`src/jobsite_people.js`），載入失敗、以檔案開啟或最低畫質時保留原本的繪製人物。
+
+## 怎麼做的
+
+- 建置工具：業主另一個專案（私人）的人物建置流程 `mh_build.py`，以本資料夾的規格產生：
+  `mh_build.py --spec worker_m.json --quantize --webp 86 --tex-max 1024`（女性同）。工具本身不收錄於本倉庫。
+- 年齡：MakeHuman 的年齡參數 0.5 為 25 歲、1.0 為 90 歲，35 歲取 0.5 + (35 − 25) / (90 − 25) × 0.5 = 0.5769。
+- 族群：資料集的 asian 1.0（東亞成人的體型與臉型；資料集沒有更細的國別設定）。臉部細節以少量目標微調，不仿照任何真人。
+- 皮膚：資料集沒有 35 歲的皮膚，以 young asian 與 middleage asian 兩張貼圖混合（男性 58:42、女性 64:36），在規格中以 `skins/asian_male_35`、`skins/asian_female_35` 引用。
+- 衣物與鞋：沿用該專案人物的 male_casualsuit06／female_casualsuit01 與 shoes04／shoes02（標誌與文字依規格塗除）；網頁中改為工作服的顏色、加上長袖、反光背心與安全帽。
+- 檢查值見 `worker_m.report.json`、`worker_f.report.json`（面數、骨頭數、貼圖）。
+
+## 來源與授權
+
+- 人體基底、體型目標、骨架與蒙皮權重：MPFB2 2.0.18（commit `d9648f3`）的資料，CC0 1.0。
+- 眼球：MakeHuman（commit `a8bc2d5`）的資料，CC0 1.0。
+- 皮膚、頭髮、眉毛、睫毛、衣物、鞋：MakeHuman「system assets」素材包，CC0 1.0（zip 的 sha256 `b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107`）。
+- 走路與跑步：CMU Graphics Lab Motion Capture Database（mocap.cs.cmu.edu；The database was created with funding from NSF EIA-0196217），見 `src/data_motion.js`。
+
+## 檔案的 SHA-256
+
+| 檔案 | SHA-256 |
+|---|---|
+| `docs/chars/worker_m.glb` | `3dd7d9d3d4353ddb2115ea257e59a5e296ca9afe6be0fdc1dbb1a474621033f3` |
+| `docs/chars/worker_f.glb` | `940d06c5eee8e7c67541dfe6d7264769b29076dbb76bc09c204849f9b353380c` |
+| 混合皮膚 `asian_male_35_diffuse.png`（建置時的中間檔，未收錄） | `420c737c95f39a6ea10a6f42b5abfb0720f2f5ecf0040931720eb65534674c37` |
+| 混合皮膚 `asian_female_35_diffuse.png`（同上） | `5576f670b3a2d4aaf5ffbd70d51e2765f4a52076cedf9658660200816ade1b3f` |
