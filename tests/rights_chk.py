@@ -9,7 +9,7 @@ D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = sys.argv[1]; DEVS = (sys.argv[2] if len(sys.argv) > 2 else 'desk,mobile').split(','); LANGS = (sys.argv[3] if len(sys.argv) > 3 else 'zh,en,ja').split(',')
 FILE = os.environ.get('TK_FILE', 'build/test_min.html'); os.makedirs(OUT, exist_ok=True)
 VP = {'desk': (1280, 760), 'mobile': (390, 780)}
-MUST = ['© 2026 Good Startup LTD.', 'AUTO CHEMICAL INDUSTRY CO., LTD.', 'VOICEVOX:春日部つむぎ', 'VOICEVOX:後鬼', 'VOICEVOX:玄野武宏', 'Kokoro-82M', 'three.js r147', 'three-mesh-bvh', 'docx', 'pdfmake', 'SIL Open Font License 1.1', 'CC0 1.0', 'CC BY 4.0', 'Open-Meteo', 'AccuWeather']
+MUST = ['© 2026 Good Startup LTD.', 'AUTO CHEMICAL INDUSTRY CO., LTD.', 'VOICEVOX:春日部つむぎ', 'VOICEVOX:後鬼', 'VOICEVOX:玄野武宏', 'Kokoro-82M', 'three.js r147', 'three-mesh-bvh', 'docx', 'pdfmake', 'SIL Open Font License 1.1', 'CC0 1.0', 'CC BY 4.0', 'Open-Meteo', 'AccuWeather', 'MPFB2', 'MakeHuman', 'mocap.cs.cmu.edu', 'NSF EIA-0196217', 'GLTFLoader']
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 NOTE = r"""() => { const R = document.getElementById('rights'), C = R && R.querySelector('.rights__copy'), M = document.getElementById('rightsMore'), B = document.getElementById('rightsBody'); if (!R) return null; const r = R.getBoundingClientRect(), cs = getComputedStyle(C);
   return { copy: C.textContent, copyVis: cs.display !== 'none' && cs.visibility !== 'hidden' && C.getBoundingClientRect().height > 0, open: !!(M && M.open), sum: M ? M.querySelector('summary').textContent : '', items: B ? B.querySelectorAll('dt').length : 0, text: B ? B.textContent : '',
@@ -38,7 +38,7 @@ async def main():
                 await pg.goto("file://" + D + "/" + FILE + "#rights", wait_until="load", timeout=240000); await pg.wait_for_timeout(2500)
                 n = await pg.evaluate(NOTE)
                 need(n and n['copyVis'] and n['copy'].startswith('© 2026 Good Startup LTD.') and len(n['copy']) > 120, tag + ': the © declaration is shown at the foot', n and n['copy'][:90])
-                need(n and n['open'] and n['items'] == 10 and 0 <= n['top'] < n['vh'] * 0.6, tag + ': #rights opens the full notice in view (10 parts)', n and {k: n[k] for k in ('open', 'items', 'top', 'vh', 'hash')})
+                need(n and n['open'] and n['items'] == 11 and 0 <= n['top'] < n['vh'] * 0.6, tag + ': #rights opens the full notice in view (11 parts, v95: the people and their motion)', n and {k: n[k] for k in ('open', 'items', 'top', 'vh', 'hash')})
                 miss = [m for m in MUST if n and m not in (n['copy'] + n['text'])]
                 need(not miss, tag + ': the notice names every right holder and licence', miss)
                 need(n and any(l.endswith('/LICENSE') for l in n['links']) and any(l.endswith('/THIRD_PARTY_NOTICES.md') for l in n['links']), tag + ': links to LICENSE and THIRD_PARTY_NOTICES', n and n['links'])
